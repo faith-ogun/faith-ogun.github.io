@@ -6,11 +6,17 @@ import Tear from '../components/Tear.astro';
 import HoverVideo from '../components/HoverVideo.astro';
 import { cvUrl } from '../data/site';
 
+// Checked 11 Dec 2026. Funding is the CV's four grants: GOI €136,000, RCSI top-up
+// €10,000, Breakthrough €3,000, France Excellence €1,850 (= €150,850).
+// Hackathon winnings, cash and credits: NCypher $30,000 credits, RegulonForge
+// $10,000 Gemini credits, Unravel $5,000 cash, Relay $2,000 cash + $500 credits
+// (= $47,500, shown rounded up as $50k+).
+// Wins: NCypher, Unravel, RegulonForge, Relay, TestBuddy (2nd, BGN).
 const stats = [
   { value: '2nd', label: 'Salutatorian', tone: 'indigo' },
   { value: '€150k+', label: 'Research funding<br>won', tone: 'coral' },
   { value: '$50k+', label: 'Won in<br>hackathons', tone: 'indigo' },
-  { value: '4×', label: 'Hackathon<br>winner', tone: 'indigo' },
+  { value: '5×', label: 'Hackathon<br>winner', tone: 'indigo' },
 ];
 
 const projects = [
