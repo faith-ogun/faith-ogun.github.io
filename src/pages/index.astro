@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Engraving from '../components/Engraving.astro';
 import Icon from '../components/Icon.astro';
 import Tear from '../components/Tear.astro';
+import HoverVideo from '../components/HoverVideo.astro';
 import { cvUrl } from '../data/site';
 
 const stats = [
@@ -13,9 +14,9 @@ const stats = [
 ];
 
 const projects = [
-  { img: 'lit-review-image.png', name: 'Non-coding Cancer Genome', cap: 'Review · npj Genomic Medicine', href: '/research' },
-  { img: 'bioslate-image.png', name: 'BioSLATE', cap: 'Synthetic lethality in HGSOC', href: '/research' },
-  { img: 'final-year-image.png', name: 'Gene Regulation in MCF-7', cap: 'Neural networks · dissertation', href: '/research' },
+  { img: 'scarlet-cube.jpg', video: 'scarlet-cube.mp4', name: 'SCARLET', cap: 'Breast chromatin atlas · Genome Biology', href: '/research' },
+  { img: 'review-cube.jpg', video: 'review-cube.mp4', name: 'Non-coding Cancer Genome', cap: 'Review · npj Genomic Medicine', href: '/research' },
+  { img: 'brand-cube.jpg', video: 'brand-cube.mp4', name: 'BRAND', cap: 'cfDNA methylation · lung cancer', href: '/research' },
 ];
 
 const collection = [
@@ -181,8 +182,8 @@ const news = recentDispatches;
       </div>
       <div class="roundel-row">
         {projects.map((p, i) => (
-          <a href={p.href} class="roundel-card reveal-scale" style={`transition-delay:${i * 0.1}s`}>
-            <div class="roundel"><img src={`/assets/${p.img}`} alt={p.name} loading="lazy" /></div>
+          <a href={p.href} class="roundel-card reveal-scale" style={`transition-delay:${i * 0.1}s`} data-hover-card>
+            <div class="roundel"><HoverVideo src={`/assets/${p.video}`} poster={`/assets/${p.img}`} alt={`Animated summary: ${p.name}`} ratio="1/1" rounded="50%" /></div>
             <span class="roundel-name">{p.name}</span>
             <span class="roundel-cap">{p.cap}</span>
           </a>

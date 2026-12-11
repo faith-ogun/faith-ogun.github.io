@@ -14,7 +14,7 @@ const featured = {
   ],
 };
 
-// badged projects first, then the rest newest-to-oldest
+// winners and placings first (they fill page one), then the rest newest-to-oldest
 const archive = [
   { name: 'Unravel', img: '/assets/unravel-image.png', badges: ['1st Place · Fivetran track'],
     desc: "A five-agent system on Gemini 3.1 and Google's Agent Development Kit that watches the shared variant record: ClinVar, gnomAD, AlphaMissense. When a variant of uncertain significance is reclassified as dangerous, it recomputes a calibrated ACMG probability of pathogenicity and drafts patient recontact and family cascade-testing outreach. Draft only, clinician in the loop, nothing auto-sends.",
@@ -34,6 +34,21 @@ const archive = [
   { name: 'HealthCallPilot', img: '/assets/healthcallpilot-image.png', badges: ['4th Place Finalist'],
     desc: 'Agentic voice-AI appointment orchestration with Twilio calling, FastAPI tool-calling, Google Calendar integration and real-time WebSocket dashboards.',
     links: [{ href: 'https://github.com/faith-ogun/HealthCallPilot', label: 'GitHub' }, { href: 'https://gen-lang-client-0765479704.web.app/', label: 'Live Demo' }] },
+  { name: 'Provenome', img: '/assets/provenome-image.jpg', badges: [],
+    desc: "Paste any arXiv paper and every number in its tables gets its history: each version's LaTeX source, the drafts it hides, the commits in between, and the same result in other papers. One Relate file per paper, for the Relate by Neo4j Hackathon. On HyenaDNA it found 70 values updated between versions and a commented-out draft of a headline cell.",
+    links: [{ href: 'https://github.com/faith-ogun/Provenome', label: 'GitHub' }, { href: 'https://provenome.web.app', label: 'Live Demo' }, { href: 'https://youtu.be/JfyQFjt6R3o', label: 'Demo' }, { href: 'https://devpost.com/software/provenome', label: 'Devpost' }] },
+  { name: 'Paper to Board', img: '/assets/paper-to-board-image.jpg', badges: [],
+    desc: "Draw or photograph a circuit and the breadboard builds itself. Gemini Nano in Chrome, or Apple's on-device model on iPhone, reads the sketch on your own device; photos and circuits with a chip go to Gemini in the cloud, all through Firebase AI Logic in hybrid mode. Plain code then checks it with Ohm's law before you touch a single part.",
+    links: [{ href: 'https://github.com/faith-ogun/paper-to-board', label: 'GitHub' }, { href: 'https://paper-to-board.web.app', label: 'Live Demo' }, { href: 'https://youtu.be/oTJJKQm0Yao', label: 'Demo' }, { href: 'https://devpost.com/software/paper-to-board', label: 'Devpost' }] },
+  { name: 'Strawbank', img: '/assets/strawbank-image.jpg', badges: [],
+    desc: "An AI shopkeeper for unstaffed roadside farm stands. The customer photographs their basket, the AI counts it, plain code works out the total, and they pay with PayPal. At dusk it tells the grower what sold and what walked, and refunds small overcharges itself within the grower's limit. Built for the PayPal AI Hackathon, in PayPal's sandbox.",
+    links: [{ href: 'https://github.com/faith-ogun/strawbank', label: 'GitHub' }, { href: 'https://strawbank-434001576954.europe-west1.run.app/try', label: 'Try it' }, { href: 'https://youtu.be/ixyQx5gWaXk', label: 'Demo' }, { href: 'https://devpost.com/software/strawbank', label: 'Devpost' }] },
+  { name: 'Baton', img: '/assets/baton-image.jpg', badges: [],
+    desc: "An AI coworker in a team's Ambiguous workspace that holds the graph of who owes whom what and catches the work about to fall through the cracks: the unanswered ask, the stalled task, the unbooked deadline, the single point of failure. Three of its four detectors are plain code, and every hand-off waits for a human. Built for Agents, Everywhere (AI Tinkerers × OpenAI).",
+    links: [{ href: 'https://github.com/faith-ogun/baton', label: 'GitHub' }, { href: 'https://baton-hack-2026.web.app', label: 'Live Demo' }] },
+  { name: 'Badger', img: '/assets/badger-image.jpg', badges: [],
+    desc: "An autonomous Google ADK 2 agent that fights US prior-authorisation denials for autoimmune biologics. It reads the denial, works out from the letter's own wording which regulator can hear the appeal, quotes the payer's own coverage policy back in a cited appeal, and runs the case for weeks with a signed audit trail. Every clinical output is a draft a prescriber signs.",
+    links: [{ href: 'https://youtu.be/JK9lvpswhe4', label: 'Demo' }, { href: 'https://devpost.com/software/badger-de96ju', label: 'Devpost' }] },
   { name: 'CareSignal', img: '/assets/caresignal-image.png', badges: ['125 of 2,000+ Applicants'],
     desc: 'Ambient AI care scribe for UK domiciliary care. Structures carer-patient conversations into CQC-compliant notes with 10 structured fields in under 60 seconds, across 9 languages.',
     links: [{ href: 'https://github.com/faith-ogun/CareSignal', label: 'GitHub' }, { href: 'https://caresignal-hsil.web.app/', label: 'Live Demo' }, { href: '/assets/CareSignal_Branded.pdf', label: 'Slides' }] },

@@ -1,0 +1,67 @@
+---
+/* A silent looping video that shows its poster (the animation's starting screen)
+   and plays while the pointer is over its card: the nearest ancestor marked
+   [data-hover-card], else the video's own frame. Keyboard focus inside the card
+   plays it too. On touch screens, which have no hover, it plays while mostly on
+   screen. With reduced motion it never plays. Stopping rewinds to the first
+   frame, which is the poster, so the card returns to its starting screen.
+   preload="none": nothing is downloaded until it first plays. */
+export interface Props {
+  src: string;      // .mp4
+  poster: string;   // .jpg, the video's first frame
+  alt?: string;
+  ratio?: string;   // e.g. "16/9", "1/1"
+  rounded?: string; // border-radius
+  class?: string;
+}
+const { src, poster, alt = '', ratio = '16/9', rounded = '14px', class: cls = '' } = Astro.props;
+---
+<div class:list={['hovervid', cls]} style={`aspect-ratio:${ratio};border-radius:${rounded}`}>
+  <video muted loop playsinline preload="none" poster={poster} aria-label={alt} data-hover-video>
+    <source src={src} type="video/mp4" />
+  </video>
+</div>
+
+<style>
+  .hovervid { overflow: hidden; position: relative; background: var(--paper-2); }
+  .hovervid video { width: 100%; height: 100%; object-fit: cover; display: block; }
+</style>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const hover = window.matchMedia('(hover: hover)');
+
+  const play = (v: HTMLVideoElement) => {
+    if (reduce.matches) return;
+    v.play().catch(() => {});
+  };
+  const stop = (v: HTMLVideoElement) => {
+    v.pause();
+    if (v.currentTime > 0) v.currentTime = 0;
+  };
+
+  const videos = Array.from(document.querySelectorAll<HTMLVideoElement>('video[data-hover-video]'));
+
+  for (const v of videos) {
+    const card = v.closest<HTMLElement>('[data-hover-card]') ?? v.parentElement!;
+    card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' || e.pointerType === 'pen') play(v); });
+    card.addEventListener('pointerleave', () => { if (hover.matches) stop(v); });
+    card.addEventListener('focusin', () => play(v));
+    card.addEventListener('focusout', (e) => { if (!card.contains(e.relatedTarget as Node | null)) stop(v); });
+  }
+
+  // Touch screens: play while at least 60% of the video is in view.
+  if (!hover.matches && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const v = e.target as HTMLVideoElement;
+          if (e.intersectionRatio >= 0.6) play(v);
+          else stop(v);
+        }
+      },
+      { threshold: [0, 0.6] },
+    );
+    videos.forEach((v) => io.observe(v));
+  }
+</script>

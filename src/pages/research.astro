@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
 import ImgSlot from '../components/ImgSlot.astro';
+import HoverVideo from '../components/HoverVideo.astro';
 import BottomCTA from '../components/BottomCTA.astro';
 
 const themes = [
@@ -11,14 +12,40 @@ const themes = [
   { icon: 'robotics', n: '04', title: 'Surgical Robotics & Embedded AI', img: '/assets/themes/surgical-robotics-theatre.jpg', desc: 'Bringing machine learning into the operating theatre: Arduino and ESP32 prototyping, and robot-assisted endomicroscopy at the Hamlyn Centre at Imperial, keeping a probe in focus so a surgeon can read cells at the tumour margin.' },
 ];
 
-const pubs = [
+// Papers from the PhD first, then work from before it. Only work that has been
+// submitted goes here; drafts with collaborators wait until they are sent to a journal.
+// A paper with `video` shows its animation's starting screen (`img`) and plays on hover;
+// the animations are made in _local/teasers (git-ignored) and encoded with its encode.sh.
+const papers = [
   {
-    year: '2026', img: '/assets/lit-review-image.png',
+    year: '2026', img: '/assets/scarlet-teaser.jpg', video: '/assets/scarlet-teaser.mp4',
+    title: 'A single-nucleus chromatin atlas of the human breast reveals enrichment of inherited breast cancer risk in tumour-associated luminal regulatory elements',
+    authors: 'Faith Ogundimu, Laurène Syx, Nicolas Servant, Sinéad Toomey, Simon J. Furney',
+    venue: 'Submitted to Genome Biology · collection ‘Tackling large-scale genomic studies’',
+    badges: ['📝 With the editor', '📄 bioRxiv preprint soon'],
+    links: [
+      { href: 'https://link.springer.com/collections/dhjdfieghc', label: 'Collection' },
+      { href: 'https://github.com/faith-ogun/scarlet', label: 'Code' },
+      { href: 'https://doi.org/10.5281/zenodo.24333975', label: 'Data' },
+    ],
+  },
+  {
+    year: '2026', img: '/assets/review-teaser.jpg', video: '/assets/review-teaser.mp4',
     title: 'Deciphering the Non-coding Cancer Genome through Deep Learning and Multiomic Integration',
     authors: 'Faith Ogundimu, Simon J. Furney', venue: 'Submitted to npj Genomic Medicine',
     badges: ['📝 In minor revision'],
     links: [{ href: 'https://www.nature.com/collections/cajbhbfeee', label: 'Collection' }],
   },
+  {
+    year: '2026', img: '/assets/brand-teaser.jpg', video: '/assets/brand-teaser.mp4',
+    title: 'Multimodal genomic features in exhaled breath and plasma in advanced non-small cell lung cancer',
+    authors: "David O'Reilly, Faith Ogundimu, et al.", venue: 'Manuscript submitted · BRAND study, Beaumont RCSI Cancer Centre',
+    badges: ['📝 Submitted', '🧪 cfDNA methylation analyses'],
+    links: [{ href: 'https://github.com/faith-ogun/BRAND-cfDNA-methylation', label: 'Code' }],
+  },
+];
+
+const earlier = [
   {
     year: '2025', img: '/assets/bioslate-image.png',
     title: 'BioSLATE: Biomarker Selection and Synthetic Lethality Analysis for Therapeutic Exploration in HGSOC',
@@ -40,6 +67,11 @@ const pubs = [
       { href: 'https://github.com/faith-ogun/BIO1018-Chromatin-Accessibility-ML', label: 'Code' },
     ],
   },
+];
+
+const pubGroups = [
+  { label: 'Papers', items: papers },
+  { label: 'Before the PhD', items: earlier },
 ];
 ---
 <BaseLayout
@@ -103,10 +135,15 @@ const pubs = [
         <p class="eyebrow">Publications</p>
         <h2 class="section-title">Research &amp; <span class="squiggle">publications</span>.</h2>
       </div>
+      {pubGroups.map((g) => (
+      <div class="pub-group">
+      <p class="pub-group-label">{g.label}</p>
       <div class="pub-list">
-        {pubs.map((p, i) => (
-          <article class="pub reveal" style={`transition-delay:${i * 0.06}s`}>
-            <ImgSlot src={p.img} alt={p.title} label="Figure" ratio="4/3" class="pub-img" />
+        {g.items.map((p, i) => (
+          <article class:list={['pub', 'reveal', { 'has-video': 'video' in p }]} style={`transition-delay:${i * 0.06}s`} data-hover-card>
+            {'video' in p && p.video
+              ? <HoverVideo src={p.video} poster={p.img} alt={`Animated summary: ${p.title}`} ratio="16/9" class="pub-img" />
+              : <ImgSlot src={p.img} alt={p.title} label="Figure" ratio="4/3" class="pub-img" />}
             <div class="pub-body">
               <p class="pub-year">{p.year}</p>
               <h3 class="pub-title">{p.title}</h3>
@@ -123,6 +160,8 @@ const pubs = [
           </article>
         ))}
       </div>
+      </div>
+      ))}
     </div>
   </section>
 
@@ -187,9 +226,13 @@ const pubs = [
   /* ---------- PUBLICATIONS ---------- */
   .sec-head { margin-bottom: 2.6rem; }
   .sec-head .section-title { margin-top: 0.7rem; }
+  .pub-group + .pub-group { margin-top: 3.2rem; }
+  .pub-group-label { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--blue-primary); margin-bottom: 1.1rem; display: flex; align-items: center; gap: 0.9rem; }
+  .pub-group-label::after { content: ''; flex: 1; height: 1px; background: var(--hairline); }
   .pub-list { display: flex; flex-direction: column; gap: 1.6rem; }
   .pub { display: grid; grid-template-columns: 300px 1fr; gap: clamp(1.5rem, 4vw, 3rem); align-items: center; background: var(--paper); border: 1px solid var(--hairline); border-radius: 16px; padding: 1.4rem; transition: border-color 0.35s var(--ease), box-shadow 0.35s var(--ease), transform 0.35s var(--ease); }
   .pub:hover { border-color: var(--accent); box-shadow: 0 18px 40px rgba(226,85,61,0.12); transform: translateY(-3px); }
+  .pub.has-video { grid-template-columns: 440px 1fr; }
   .pub-img { width: 100%; }
   .pub-year { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.16em; color: var(--blue-primary); margin-bottom: 0.5rem; }
   .pub-title { font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; line-height: 1.3; color: var(--ink); margin-bottom: 0.5rem; }
@@ -214,5 +257,7 @@ const pubs = [
     .topic-title { justify-content: center; }
     .pub { grid-template-columns: 1fr; }
     .pub-img { max-width: 320px; }
+    .pub.has-video { grid-template-columns: 1fr; }
+    .pub.has-video .pub-img { max-width: 520px; }
   }
 </style>
