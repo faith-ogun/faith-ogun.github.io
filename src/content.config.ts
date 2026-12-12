@@ -26,6 +26,10 @@ const blog = defineCollection({
     readingTime: z.string().optional(),
     draft: z.boolean().default(false),
     heroKicker: z.string().optional(),
+    // The preview on the blog index's featured card: an image or a looping video (.mp4/.webm)
+    // with an optional poster. Without it, the card uses the first video or image in the post.
+    hero: z.string().optional(),
+    heroPoster: z.string().optional(),
   }),
 });
 
