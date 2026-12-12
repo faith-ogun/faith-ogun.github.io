@@ -20,7 +20,7 @@ const steps = [
   {
     n: '03',
     title: 'Ask it the other way',
-    text: 'The same map can be read in reverse: what would a sequence have to contain to be read in one cell type and stay silent in its neighbours? That question is where the work is going next, and answering it properly needs a laboratory.',
+    text: 'The same map can be read in reverse: what would a sequence have to contain to be read in one cell type and stay silent in its neighbours? That question is where the work is going next.',
   },
 ];
 
@@ -58,7 +58,7 @@ const HL = 2;
               <p class="onk-brand-sub">Cell-type-resolved regulatory genomics</p>
             </div>
           </div>
-          <span class="onk-status"><span class="onk-pulse"></span> In construction</span>
+          <span class="onk-status"><span class="onk-pulse"></span> In development</span>
           <h1 class="onk-h1">Regulatory DNA, resolved to the <span class="onk-blue">cell type</span>.</h1>
           <p class="onk-lede">Most maps of regulatory DNA come from bulk tissue, which averages every cell type together. Onkydra assembles them instead from single-cell chromatin data scattered across small public studies, then ranks the regulatory elements and transcription factors a given cell type depends on. A switch that is specific is specific in a particular cell, so the resolution of the map decides whether the answer is usable at all.</p>
           <div class="onk-cta">
@@ -131,16 +131,18 @@ const HL = 2;
       </div>
     </section>
 
-    <!-- WHERE THIS GOES NEXT -->
+    <!-- NEXT PHASE -->
     <section class="onk-next-sec">
       <div class="container onk-next-grid">
         <div>
-          <p class="onk-label">Collaborators wanted</p>
-          <h2 class="onk-h2">Where this goes next</h2>
+          <p class="onk-label">Next phase</p>
+          <h2 class="onk-h2">From regulatory maps to therapeutic design</h2>
         </div>
         <div>
-          <p class="onk-text dark">The method is computational and the next step is not. Testing what the maps predict means measuring it in cells, and that is the bottleneck now. I am looking for collaborators with wet-lab capability, and applied to Conception X's Venture Scientist 100 in December 2026.</p>
-          <a href="mailto:faithogundimu25@rcsi.ie?subject=Onkydra%20collaboration" class="onk-btn onk-btn-primary">Get in touch about a collaboration</a>
+          <p class="onk-text dark">Onkydra's next phase extends regulatory genomics towards the engineering of cell-type-specific DNA sequences, with potential applications in genetic medicine.</p>
+          <p class="onk-text dark">I am seeking collaborations with researchers working in synthetic biology, functional genomics and genetic medicine to advance the experimental development of this technology.</p>
+          <p class="onk-text dark">In December 2026, I applied to Conception X's Venture Scientist 100 programme to further develop Onkydra as a biotechnology venture.</p>
+          <a href="mailto:faithogundimu25@rcsi.ie?subject=Collaborating%20with%20Onkydra" class="onk-btn onk-btn-primary">Collaborate with Onkydra</a>
         </div>
       </div>
     </section>
@@ -256,7 +258,8 @@ const HL = 2;
   /* WHERE THIS GOES NEXT */
   .onk-next-sec { background: var(--mist); padding-block: clamp(3.5rem, 8vh, 5.5rem); border-bottom: 1px solid var(--mist-2); }
   .onk-next-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(1.5rem, 5vw, 4rem); align-items: start; }
-  .onk-text.dark { color: var(--ink); font-size: 1.16rem; margin-bottom: 1.6rem; }
+  .onk-text.dark { color: var(--ink); font-size: 1.16rem; margin-bottom: 1rem; }
+  .onk-next-sec .onk-btn { margin-top: 0.8rem; }
 
   /* ATLAS */
   .onk-atlas { background: #fff; padding-block: clamp(4rem, 9vh, 6.5rem); }
