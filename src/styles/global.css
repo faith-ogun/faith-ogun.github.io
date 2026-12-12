@@ -283,9 +283,7 @@ section { padding-block: var(--section-pad); position: relative; }
   .post-kicker, .post-tag, .toc-label, .door-tag, .ohm-kicker,
   .news-link, .pcard-link, .pub-link, .post-back, .prose th,
   /* these set the size on the container, so unclassed spans inherit it */
-  .news-card-meta, .post-meta,
-  /* the Onkydra workspace mock bottoms out at 8.6px */
-  .ws-url, .ws-meta, .ws-tile-l, .ws-tile-s, .ws-activity .mono {
+  .news-card-meta, .post-meta {
     font-size: 0.7rem !important;
   }
 
