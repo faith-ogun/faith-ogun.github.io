@@ -1,17 +1,42 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
+// Facts, links and brand agreed with Ohmlet on 12 Dec 2026. Rules: no user, download or
+// revenue numbers; no Android or Mac claims; nothing "for kids" (Ohmlet is 16+); no claim
+// that the tutor catches every mistake, reads serial output or catches mistakes before
+// power-on; no TM/(R) on "Ohmlet"; Arduino(R) at first mention, never its logo.
+// Links are clean (no UTM) and followed, so they count for Ohmlet's search indexing.
+const APP_STORE = 'https://apps.apple.com/app/id6806770977';
+const SITE = 'https://ohmlet.org/';
+
 const features = [
-  { img: '/assets/ohmlet/personalized.png', title: 'A tutor that watches your bench', text: 'Point a camera at your breadboard and talk. Ohmlet catches the reversed LED or wrong resistor before you power on, then helps you write and debug the Arduino code.' },
-  { img: '/assets/ohmlet/own-pace.png', title: 'Build at your own pace', text: 'A Duolingo-style path with XP, streaks and leagues. Every finished build is minted as a shareable 3D digital twin, so progress feels like a game, not a lecture.' },
-  { img: '/assets/ohmlet/backed-by-science.png', title: 'Learn by doing, not watching', text: 'Not a video library or a chatbot with a text box. A live, multimodal bench partner that can genuinely see and correct your real circuit in real time.' },
+  {
+    img: '/assets/ohmlet/feature-tutor.webp',
+    title: 'A tutor that watches your bench',
+    text: 'A live voice tutor sees your breadboard through the camera, checks your parts against the build and talks you through the wiring one connection at a time. It knows your board: Uno R3, Uno R4 Minima or Uno R4 WiFi.',
+  },
+  {
+    img: '/assets/ohmlet/feature-lessons.webp',
+    title: '332 lessons in 12 units',
+    text: "Short lessons from Ohm's law to motors and robots, six guided builds, and a daily goal, a streak, a weekly league and friends to keep you coming back.",
+  },
+  {
+    img: '/assets/ohmlet/feature-simulator.webp',
+    title: 'Start before you own a kit',
+    text: 'A simulator runs real Arduino code on a virtual Uno, with a 3D breadboard, so you can wire and test circuits on screen first.',
+  },
+];
+
+const posts = [
+  { kind: 'Project', title: 'Build a light-activated alarm with an Arduino', href: 'https://ohmlet.org/blog/build-a-light-activated-alarm-arduino' },
+  { kind: 'Basics', title: 'How to read a breadboard', href: 'https://ohmlet.org/blog/how-to-read-a-breadboard' },
+  { kind: 'Debugging', title: 'Check an AI-designed circuit before you power it', href: 'https://ohmlet.org/blog/check-an-ai-circuit-before-you-power-it' },
 ];
 ---
 <BaseLayout
   title="Ohmlet · Startup Corner · Faith Ogundimu"
-  description="Ohmlet: a live voice + vision AI tutor that teaches electronics by watching you build. The consumer startup I'm building, born from my Gemini Live Agent Challenge project Relay."
+  description="Ohmlet is a live tutor for Arduino kits: point your camera at your breadboard and it talks you through the build. On the App Store for iPhone and iPad, and on the web. Founded, designed and built by Faith Ogundimu."
 >
-  <!-- ========== OHMLET branded pocket ========== -->
   <div class="ohm">
     <!-- hero -->
     <section class="ohm-hero">
@@ -20,17 +45,24 @@ const features = [
       </div>
       <div class="container ohm-hero-grid">
         <div class="ohm-hero-copy">
-          <img class="ohm-logo" src="/assets/ohmlet/logo.png" alt="Ohmlet" />
-          <span class="ohm-status"><span class="ohm-dot"></span> In construction</span>
-          <h2 class="ohm-h1">Learn electronics by <em>building</em>, with a tutor that watches your bench.</h2>
-          <p class="ohm-sub">A live, voice + vision AI tutor for electronics, mechatronics and robotics. It's Duolingo for hands-on hardware, with a mascot, a streak, and a tutor that can actually see your breadboard.</p>
+          <img class="ohm-wordmark" src="/assets/ohmlet/wordmark.webp" alt="Ohmlet" width="512" height="173" />
+          <span class="ohm-status"><span class="ohm-dot"></span> On the App Store</span>
+          <h1 class="ohm-h1">A live tutor for your Arduino<sup>®</sup> kit.</h1>
+          <p class="ohm-sub">Point your camera at your breadboard. Ohmlet watches you wire, points out mistakes and talks you through your first build. It is for adults and older teens learning electronics with an Arduino starter kit, from Ohm's law to motors and robots.</p>
           <div class="ohm-cta">
-            <a href="https://ohmlet.org/" target="_blank" rel="noopener" class="ohm-btn ohm-btn-primary">Visit ohmlet.org</a>
-            <a href="/projects" class="ohm-btn ohm-btn-ghost">See where it came from</a>
+            <a href={APP_STORE} target="_blank" rel="noopener" class="ohm-btn ohm-btn-gold">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Download on the App Store
+            </a>
+            <a href={SITE} target="_blank" rel="noopener" class="ohm-btn ohm-btn-white">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M3 12h18M12 3c2.6 2.6 2.6 15.4 0 18M12 3c-2.6 2.6-2.6 15.4 0 18" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              Try it in your browser
+            </a>
           </div>
+          <p class="ohm-meta">iPhone, iPad and the web · <a href="https://ohmlet.org/pricing" target="_blank" rel="noopener">Free to start, with 60 minutes of the live tutor every month, and Pro and Max plans</a></p>
         </div>
         <div class="ohm-hero-art">
-          <img src="/assets/ohmlet/hero.png" alt="The Ohmlet robot mascot surrounded by electronics components" />
+          <img src="/assets/ohmlet/hero.webp" alt="The Ohmlet mascot building circuits on a breadboard, with an Arduino board, LEDs and a tablet" width="1040" height="1040" />
         </div>
       </div>
     </section>
@@ -38,15 +70,12 @@ const features = [
     <!-- features -->
     <section class="ohm-features">
       <div class="container">
-        <div class="ohm-feat-head">
-          <h3 class="ohm-h2">What makes Ohmlet different</h3>
-          <p class="ohm-feat-sub">Everyone learning electronics today is stuck between passive YouTube tutorials that can't see your mistakes and expensive classes that don't scale. Ohmlet is the first that watches your actual circuit and corrects you in real time, at a consumer price.</p>
-        </div>
+        <h2 class="ohm-h2 center">What it does</h2>
         <div class="ohm-feat-grid">
           {features.map((f) => (
             <article class="ohm-card">
-              <div class="ohm-card-img"><img src={f.img} alt="" /></div>
-              <h4 class="ohm-card-title">{f.title}</h4>
+              <div class="ohm-card-img"><img src={f.img} alt="" loading="lazy" /></div>
+              <h3 class="ohm-card-title">{f.title}</h3>
               <p class="ohm-card-text">{f.text}</p>
             </article>
           ))}
@@ -54,42 +83,33 @@ const features = [
       </div>
     </section>
 
-    <!-- lineage / credibility -->
-    <section class="ohm-lineage">
-      <div class="container ohm-lineage-grid">
-        <div class="ohm-mascot"><img src="/assets/ohmlet/mascot.png" alt="Ohmlet mascot" /></div>
-        <div class="ohm-lineage-body">
-          <p class="ohm-kicker">The lineage</p>
-          <h3 class="ohm-h2">Born from a hackathon win.</h3>
-          <p class="ohm-lineage-text">Ohmlet is the commercial evolution of <strong>Relay</strong>, my real-time voice + vision lab tutor that earned an <strong>Honourable Mention in the Google &amp; Devpost Gemini Live Agent Challenge</strong> out of nearly <strong>12,000 entries</strong>. The hackathon proved the magic was real; Ohmlet is the work of turning that magic into a product people can keep.</p>
-          <div class="ohm-stats">
-            <div class="ohm-stat"><span class="ohm-stat-n">11,885</span><span class="ohm-stat-l">Entries</span></div>
-            <div class="ohm-stat"><span class="ohm-stat-n">Top</span><span class="ohm-stat-l">Honourable Mention</span></div>
-            <div class="ohm-stat"><span class="ohm-stat-n">1</span><span class="ohm-stat-l">Founder, building in public</span></div>
-          </div>
-          <a href="https://devpost.com/software/relay-real-time-voice-vision-lab-tutor-for-electronics" target="_blank" rel="noopener" class="ohm-link">See Relay on Devpost →</a>
+    <!-- read more -->
+    <section class="ohm-read">
+      <div class="container">
+        <div class="ohm-read-head">
+          <h2 class="ohm-h2">From the Ohmlet blog</h2>
+          <a class="ohm-link" href="https://ohmlet.org/blog" target="_blank" rel="noopener">Arduino and electronics guides for beginners →</a>
+        </div>
+        <div class="ohm-read-grid">
+          {posts.map((p) => (
+            <a class="ohm-post" href={p.href} target="_blank" rel="noopener">
+              <span class="ohm-post-kind">{p.kind}</span>
+              <span class="ohm-post-title">{p.title}</span>
+              <span class="ohm-post-go">Read on ohmlet.org →</span>
+            </a>
+          ))}
         </div>
       </div>
     </section>
 
-    <!-- the live site -->
-    <section class="ohm-visit" id="visit">
-      <div class="container ohm-visit-grid">
-        <div class="ohm-visit-art"><img src="/assets/ohmlet/cta.png" alt="The Ohmlet mascot with an electronics toolkit" /></div>
-        <div class="ohm-visit-inner">
-          <p class="ohm-kicker">The site is live</p>
-          <h3 class="ohm-visit-title">The bench is open.</h3>
-          <p class="ohm-visit-text">Ohmlet is still in active construction, but it has a home now: what it is, who it's for, and where it goes next. Go and have a look.</p>
-          <a href="https://ohmlet.org/" target="_blank" rel="noopener" class="ohm-btn ohm-btn-primary">Visit ohmlet.org</a>
+    <!-- origin and role -->
+    <section class="ohm-origin">
+      <div class="container ohm-origin-grid">
+        <img class="ohm-mascot" src="/assets/ohmlet/mascot.webp" alt="The Ohmlet mascot" width="576" height="576" loading="lazy" />
+        <div>
+          <p class="ohm-origin-role">I'm Ohmlet's founder, and I designed and built it.</p>
+          <p class="ohm-origin-text">Ohmlet grew out of Relay, an Honourable Mention in the Gemini Live Agent Challenge. <a class="ohm-link" href="https://devpost.com/software/relay-real-time-voice-vision-lab-tutor-for-electronics" target="_blank" rel="noopener">Relay on Devpost →</a></p>
         </div>
-      </div>
-    </section>
-
-    <!-- events (empty state) -->
-    <section class="ohm-events">
-      <div class="container-narrow ohm-events-inner">
-        <p class="ohm-kicker center">Events</p>
-        <p class="ohm-events-empty">No events scheduled right now. When Ohmlet hits the road, talks, demos and maker fairs will show up here.</p>
       </div>
     </section>
   </div>
@@ -97,92 +117,88 @@ const features = [
 
 <style>
   /* ===================================================================
-     OHMLET: scoped brand world (yellow / black / red, playful, chunky)
+     OHMLET: scoped to Ohmlet's current brand (December 2026): gold on
+     white, rounded thick ink outlines, chunky shadows, sentence case, Nunito.
      =================================================================== */
   .ohm {
-    --ohm-yellow: #FFD21E;
-    --ohm-yellow-deep: #FFC400;
-    --ohm-ink: #1B1B1B;
-    --ohm-red: #EA3C2D;
-    --ohm-paper: #FFFBEF;
-    font-family: var(--font-body);
+    --ohm-gold: #FACC2E;
+    --ohm-gold-deep: #F5B800;
+    --ohm-gold-soft: #FFF6D6;
+    --ohm-ink: #14181F;
+    --ohm-red: #FF6F5E;
+    --ohm-green: #84CC30;
+    --ohm-cream: #FAF8F0;
+    --ohm-muted: #4A505C;
+    font-family: 'Nunito', var(--font-body);
+    color: var(--ohm-ink);
   }
-  .ohm .ohm-h1 { font-family: var(--font-body); font-weight: 800; letter-spacing: -0.02em; }
-  .ohm em { font-style: normal; color: var(--ohm-red); }
+  .ohm a { color: inherit; }
+  .center { text-align: center; }
 
   /* hero */
-  .ohm-hero { background: var(--ohm-ink); color: #fff; padding-top: clamp(6.5rem, 13vh, 9rem); padding-bottom: clamp(3.5rem, 8vh, 6rem); position: relative; }
-  .ohm-back { display: inline-block; font-family: var(--font-body); font-weight: 700; font-size: 0.85rem; color: var(--ohm-yellow); margin-bottom: 1.6rem; transition: transform 0.2s var(--ease); }
-  .ohm-back:hover { transform: translateX(-3px); }
-  .ohm-hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
-  .ohm-logo { height: 56px; width: auto; margin-bottom: 1.4rem; background: #fff; padding: 0.5rem 0.9rem 0.5rem 0.6rem; border-radius: 16px; }
-  .ohm-status { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.02em; color: var(--ohm-ink); background: var(--ohm-yellow); padding: 0.45rem 0.9rem; border-radius: 999px; margin-bottom: 1.3rem; }
-  .ohm-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ohm-red); box-shadow: 0 0 0 3px rgba(234,60,45,0.3); animation: ohm-pulse 1.6s ease-in-out infinite; }
-  @keyframes ohm-pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.25); opacity: 0.7; } }
-  .ohm-h1 { font-size: clamp(1.9rem, 4.2vw, 3.1rem); line-height: 1.1; color: #fff; margin-bottom: 1.1rem; max-width: 18ch; }
-  .ohm-sub { font-size: 1.05rem; line-height: 1.7; color: rgba(255,255,255,0.8); max-width: 50ch; margin-bottom: 1.8rem; }
-  .ohm-cta { display: flex; gap: 0.8rem; flex-wrap: wrap; }
-  .ohm-btn { font-family: var(--font-body); font-weight: 800; font-size: 0.92rem; padding: 0.9rem 1.6rem; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; border: 3px solid var(--ohm-ink); transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease); }
-  .ohm-btn-primary { background: var(--ohm-yellow); color: var(--ohm-ink); box-shadow: 0 5px 0 var(--ohm-yellow-deep); }
-  .ohm-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--ohm-yellow-deep); }
-  .ohm-btn-ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,0.4); box-shadow: none; }
-  .ohm-btn-ghost:hover { background: #fff; color: var(--ohm-ink); border-color: #fff; }
-  .ohm-hero-art { background: #fff; border-radius: 26px; padding: 14px; box-shadow: 0 16px 44px rgba(0,0,0,0.35); }
-  .ohm-hero-art img { width: 100%; border-radius: 16px; display: block; }
+  .ohm-hero { background: #fff; padding-top: clamp(6.5rem, 13vh, 9rem); padding-bottom: clamp(3.5rem, 8vh, 6rem); }
+  .ohm-back { display: inline-block; font-weight: 800; font-size: 0.95rem; color: var(--ohm-muted); margin-bottom: 1.6rem; transition: transform 0.2s var(--ease), color 0.2s; }
+  .ohm-back:hover { transform: translateX(-3px); color: var(--ohm-ink); }
+  .ohm-hero-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+  .ohm-wordmark { display: block; height: 52px; width: auto; margin-bottom: 1.3rem; }
+  .ohm-status { display: inline-flex; align-items: center; gap: 0.55rem; font-size: 0.95rem; font-weight: 800; color: var(--ohm-ink); background: #fff; border: 2.5px solid var(--ohm-ink); padding: 0.4rem 0.95rem; border-radius: 999px; margin-bottom: 1.3rem; }
+  .ohm-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ohm-green); box-shadow: 0 0 0 3px rgba(132,204,48,0.3); }
+  .ohm-h1 { font-family: 'Nunito', var(--font-body); font-weight: 900; font-size: clamp(2.4rem, 5.4vw, 4.4rem); line-height: 1.04; letter-spacing: -0.02em; color: var(--ohm-ink); margin-bottom: 1.2rem; max-width: 14ch; }
+  .ohm-h1 sup { font-size: 0.3em; font-weight: 700; vertical-align: super; margin-left: 0.05em; }
+  .ohm-sub { font-size: 1.15rem; line-height: 1.65; color: var(--ohm-muted); max-width: 52ch; margin-bottom: 1.8rem; font-weight: 500; }
+  .ohm-cta { display: flex; gap: 0.9rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+  .ohm-btn { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 900; font-size: 1.05rem; padding: 0.95rem 1.5rem; border-radius: 16px; border: 2.5px solid var(--ohm-ink); box-shadow: 0 5px 0 var(--ohm-ink); transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease); }
+  .ohm-btn svg { width: 20px; height: 20px; flex: none; }
+  .ohm-btn:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--ohm-ink); }
+  .ohm-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ohm-ink); }
+  .ohm-btn-gold { background: var(--ohm-gold); color: var(--ohm-ink); }
+  .ohm-btn-white { background: #fff; color: var(--ohm-ink); }
+  .ohm-meta { font-size: 0.95rem; font-weight: 600; color: var(--ohm-muted); }
+  .ohm-meta a { text-decoration: underline; text-decoration-color: var(--ohm-gold-deep); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .ohm-meta a:hover { color: var(--ohm-ink); }
+  .ohm-hero-art { background: var(--ohm-gold-soft); border: 2.5px solid var(--ohm-ink); border-radius: 28px; padding: 1rem; box-shadow: 0 8px 0 var(--ohm-ink); }
+  .ohm-hero-art img { width: 100%; height: auto; display: block; }
 
   /* features */
-  .ohm-features { background: var(--ohm-paper); padding-block: clamp(3.5rem, 8vh, 6rem); }
-  .ohm-feat-head { text-align: center; max-width: 60ch; margin: 0 auto clamp(2.5rem, 5vh, 4rem); }
-  .ohm-h2 { font-family: var(--font-body); font-weight: 800; font-size: clamp(1.8rem, 4vw, 2.8rem); letter-spacing: -0.02em; color: var(--ohm-ink); line-height: 1.1; }
-  .ohm-feat-sub { font-size: 1.02rem; line-height: 1.65; color: #555; margin-top: 1rem; }
+  .ohm-features { background: var(--ohm-cream); border-top: 2.5px solid var(--ohm-ink); border-bottom: 2.5px solid var(--ohm-ink); padding-block: clamp(3.5rem, 8vh, 5.5rem); }
+  .ohm-h2 { font-family: 'Nunito', var(--font-body); font-weight: 900; font-size: clamp(1.9rem, 3.8vw, 2.7rem); letter-spacing: -0.02em; line-height: 1.1; color: var(--ohm-ink); }
+  .ohm-features .ohm-h2 { margin-bottom: clamp(2rem, 4vh, 3rem); }
   .ohm-feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6rem; }
-  .ohm-card { background: #fff; border: 3px solid var(--ohm-ink); border-radius: 22px; padding: 1.4rem; box-shadow: 0 6px 0 var(--ohm-ink); transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease); }
-  .ohm-card:hover { transform: translateY(-4px); box-shadow: 0 10px 0 var(--ohm-ink); }
-  .ohm-card-img { background: #fff; border-radius: 14px; aspect-ratio: 1; display: grid; place-items: center; margin-bottom: 1.1rem; overflow: hidden; }
-  .ohm-card-img img { width: 78%; height: auto; }
-  .ohm-card-title { font-family: var(--font-body); font-weight: 800; font-size: 1.2rem; color: var(--ohm-ink); margin-bottom: 0.5rem; }
-  .ohm-card-text { font-size: 0.94rem; line-height: 1.6; color: #555; }
+  .ohm-card { background: #fff; border: 2.5px solid var(--ohm-ink); border-radius: 24px; padding: 1.4rem 1.4rem 1.6rem; box-shadow: 0 6px 0 var(--ohm-ink); }
+  .ohm-card-img { background: var(--ohm-gold-soft); border-radius: 16px; aspect-ratio: 4 / 3; display: grid; place-items: center; margin-bottom: 1.2rem; overflow: hidden; }
+  .ohm-card-img img { width: 86%; height: 86%; object-fit: contain; }
+  .ohm-card-title { font-family: 'Nunito', var(--font-body); font-weight: 900; font-size: 1.3rem; line-height: 1.25; margin-bottom: 0.55rem; }
+  .ohm-card-text { font-size: 1.06rem; line-height: 1.6; color: var(--ohm-muted); font-weight: 500; }
 
-  /* lineage */
-  .ohm-lineage { background: var(--ohm-yellow); padding-block: clamp(3.5rem, 8vh, 6rem); }
-  .ohm-lineage-grid { display: grid; grid-template-columns: 280px 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
-  .ohm-mascot img { width: 100%; max-width: 280px; filter: drop-shadow(0 12px 24px rgba(0,0,0,0.2)); animation: ohm-bob 4s ease-in-out infinite; }
-  @keyframes ohm-bob { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-12px) rotate(1deg); } }
-  .ohm-kicker { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ohm-red); margin-bottom: 0.6rem; }
-  .ohm-kicker.center { text-align: center; }
-  .ohm-lineage .ohm-h2 { margin-bottom: 1rem; }
-  .ohm-lineage-text { font-size: 1.05rem; line-height: 1.7; color: var(--ohm-ink); max-width: 56ch; margin-bottom: 1.6rem; }
-  .ohm-lineage-text strong { font-weight: 800; }
-  .ohm-stats { display: flex; flex-wrap: wrap; gap: 2.2rem; margin-bottom: 1.6rem; }
-  .ohm-stat { display: flex; flex-direction: column; }
-  .ohm-stat-n { font-family: var(--font-body); font-weight: 800; font-size: 1.9rem; color: var(--ohm-ink); line-height: 1; }
-  .ohm-stat-l { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: rgba(27,27,27,0.6); margin-top: 0.3rem; }
-  .ohm-link { font-weight: 800; color: var(--ohm-ink); border-bottom: 3px solid var(--ohm-red); padding-bottom: 1px; }
-  .ohm-link:hover { color: var(--ohm-red); }
+  /* read more */
+  .ohm-read { background: #fff; padding-block: clamp(3.5rem, 8vh, 5.5rem); }
+  .ohm-read-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; margin-bottom: 1.8rem; }
+  .ohm-read-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; }
+  .ohm-post { display: flex; flex-direction: column; gap: 0.7rem; background: #fff; border: 2.5px solid var(--ohm-ink); border-radius: 20px; padding: 1.4rem; box-shadow: 0 5px 0 var(--ohm-ink); transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease); }
+  .ohm-post:hover { transform: translateY(-3px); box-shadow: 0 8px 0 var(--ohm-ink); }
+  .ohm-post-kind { align-self: flex-start; font-size: 0.95rem; font-weight: 800; background: var(--ohm-gold-soft); border: 1.5px solid var(--ohm-gold-deep); padding: 0.2rem 0.7rem; border-radius: 999px; }
+  .ohm-post-title { font-size: 1.25rem; font-weight: 900; line-height: 1.3; flex: 1; }
+  .ohm-post-go { font-size: 0.95rem; font-weight: 800; color: var(--ohm-muted); }
+  .ohm-link { font-weight: 800; font-size: 1.02rem; border-bottom: 3px solid var(--ohm-gold); padding-bottom: 1px; }
+  .ohm-link:hover { border-color: var(--ohm-ink); }
 
-  /* the live-site block (light, dark text, image in a white card) */
-  .ohm-visit { background: var(--ohm-paper); padding-block: clamp(4rem, 9vh, 7rem); }
-  .ohm-visit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
-  .ohm-visit-art { background: #fff; border: 3px solid var(--ohm-ink); border-radius: 24px; padding: 12px; box-shadow: 0 8px 0 var(--ohm-ink); }
-  .ohm-visit-art img { width: 100%; border-radius: 14px; display: block; }
-  .ohm-visit-inner { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
-  .ohm-visit-title { font-family: var(--font-body); font-weight: 800; font-size: clamp(2rem, 5vw, 3.2rem); color: var(--ohm-ink); letter-spacing: -0.02em; line-height: 1.05; }
-  .ohm-visit-text { font-size: 1.05rem; line-height: 1.65; color: #555; max-width: 50ch; }
+  /* origin and role */
+  .ohm-origin { background: var(--ohm-gold); border-top: 2.5px solid var(--ohm-ink); padding-block: clamp(2.8rem, 6vh, 4rem); }
+  .ohm-origin-grid { display: grid; grid-template-columns: 150px 1fr; gap: clamp(1.5rem, 4vw, 3rem); align-items: center; }
+  .ohm-mascot { width: 100%; height: auto; filter: drop-shadow(0 10px 18px rgba(20,24,31,0.2)); }
+  .ohm-origin-role { font-family: 'Nunito', var(--font-body); font-weight: 900; font-size: clamp(1.4rem, 2.6vw, 1.9rem); line-height: 1.2; margin-bottom: 0.7rem; }
+  .ohm-origin-text { font-size: 1.08rem; line-height: 1.6; font-weight: 600; max-width: 70ch; }
+  .ohm-origin .ohm-link { border-color: var(--ohm-ink); margin-left: 0.3rem; white-space: nowrap; }
 
-  /* events empty state */
-  .ohm-events { background: var(--ohm-paper); padding-block: clamp(3rem, 6vh, 4.5rem); }
-  .ohm-events-inner { text-align: center; }
-  .ohm-events-empty { font-size: 1rem; color: #777; max-width: 46ch; margin: 0.6rem auto 0; }
-
-  @media (max-width: 860px) {
+  @media (max-width: 900px) {
     .ohm-hero-grid { grid-template-columns: 1fr; }
-    .ohm-hero-art { order: -1; max-width: 460px; }
-    .ohm-feat-grid { grid-template-columns: 1fr; max-width: 420px; margin-inline: auto; }
-    .ohm-lineage-grid { grid-template-columns: 1fr; text-align: center; }
-    .ohm-mascot { max-width: 220px; margin-inline: auto; }
-    .ohm-lineage-text { margin-inline: auto; }
-    .ohm-stats { justify-content: center; }
-    .ohm-visit-grid { grid-template-columns: 1fr; }
-    .ohm-visit-art { order: -1; max-width: 460px; }
+    .ohm-hero-art { max-width: 520px; }
+    .ohm-feat-grid, .ohm-read-grid { grid-template-columns: 1fr; max-width: 520px; margin-inline: auto; }
+    .ohm-read-head { max-width: 520px; margin-inline: auto; }
+  }
+  @media (max-width: 560px) {
+    .ohm-origin-grid { grid-template-columns: 1fr; text-align: center; }
+    .ohm-mascot { max-width: 130px; margin-inline: auto; }
+    .ohm-btn { width: 100%; justify-content: center; }
   }
 </style>

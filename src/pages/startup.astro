@@ -3,9 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 const ventures = [
   {
-    key: 'ohmlet', href: '/startup/ohmlet', name: 'Ohmlet', img: '/assets/ohmlet/mascot.png',
-    tagline: 'Learn electronics by building, with an AI tutor that watches your bench.',
-    tags: ['Consumer', 'EdTech', 'Voice + Vision'], status: 'In construction',
+    key: 'ohmlet', href: '/startup/ohmlet', name: 'Ohmlet', img: '/assets/ohmlet/mascot.webp',
+    tagline: 'A live tutor for your Arduino® kit.',
+    tags: ['Consumer', 'EdTech', 'Voice + Vision', 'iOS + Web'], status: 'On the App Store',
   },
   {
     key: 'onkydra', href: '/startup/onkydra', name: 'Onkydra', img: '/assets/onkydra/mark-white.png',
@@ -16,14 +16,14 @@ const ventures = [
 ---
 <BaseLayout
   title="Startup Corner · Faith Ogundimu"
-  description="Two ventures I'm building: Ohmlet, a live AI tutor for electronics, and Onkydra, an in-silico oncology lab simulating rare cancers to speed up drug discovery."
+  description="Two ventures I'm building: Ohmlet, a live tutor for Arduino kits on the App Store and the web, and Onkydra, an in-silico oncology lab simulating rare cancers to speed up drug discovery."
 >
   <!-- Intro framing -->
   <section class="su-intro">
     <div class="container-narrow">
       <p class="eyebrow center">Startup Corner</p>
       <h1 class="su-title display">Two ventures. One <span class="nc squiggle">curiosity</span>.</h1>
-      <p class="su-lead lead">Research is one half of what I do. The other is building. Two ventures, two completely different worlds: one teaches anyone to build electronics with an AI that can see your bench, the other simulates rare cancers to help find treatments faster. Pick a door.</p>
+      <p class="su-lead lead">Research is one half of what I do. The other is building. Two ventures, two completely different worlds: one is a live tutor that watches you wire your first circuits, now on the App Store, the other simulates rare cancers to help find treatments faster. Pick a door.</p>
     </div>
   </section>
 
@@ -85,15 +85,17 @@ const ventures = [
   .door-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .door-tag { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.3rem 0.7rem; border-radius: 999px; }
 
-  /* OHMLET door: yellow / black */
-  .door-ohmlet { background: radial-gradient(120% 120% at 80% 0%, #FFDC4A 0%, #FFD21E 55%, #FBC400 100%); color: #1B1B1B; box-shadow: 0 18px 40px rgba(251,196,0,0.28); }
-  .door-ohmlet .door-status { background: rgba(27,27,27,0.1); color: #1B1B1B; }
-  .door-ohmlet .door-dot { background: #EA3C2D; }
-  .door-ohmlet .door-name { font-family: var(--font-body); color: #1B1B1B; }
-  .door-ohmlet .door-tagline { color: rgba(27,27,27,0.78); font-family: var(--font-body); font-weight: 500; }
-  .door-ohmlet .door-tag { background: rgba(27,27,27,0.1); color: #1B1B1B; }
-  .door-ohmlet:hover { box-shadow: 0 26px 56px rgba(251,196,0,0.42); }
-  .door-ohmlet .door-art img { filter: drop-shadow(0 14px 26px rgba(0,0,0,0.18)); }
+  /* OHMLET door: Ohmlet's current brand (gold on white, ink outline, chunky shadow, Nunito) */
+  .door-ohmlet { background: radial-gradient(120% 120% at 80% 0%, #FFE27A 0%, #FACC2E 55%, #F5B800 100%); color: #14181F; border: 2.5px solid #14181F; box-shadow: 0 7px 0 #14181F; }
+  .door-ohmlet::after { display: none; }
+  .door-ohmlet .door-status { background: #fff; color: #14181F; border: 2px solid #14181F; font-family: 'Nunito', var(--font-body); font-size: 0.78rem; font-weight: 800; letter-spacing: 0; text-transform: none; }
+  .door-ohmlet .door-dot { background: #84CC30; box-shadow: 0 0 0 3px rgba(132,204,48,0.3); }
+  .door-ohmlet .door-enter { font-family: 'Nunito', var(--font-body); font-size: 0.85rem; font-weight: 800; letter-spacing: 0; text-transform: none; }
+  .door-ohmlet .door-name { font-family: 'Nunito', var(--font-body); font-weight: 900; color: #14181F; }
+  .door-ohmlet .door-tagline { color: #14181F; font-family: 'Nunito', var(--font-body); font-size: 1.12rem; font-weight: 700; }
+  .door-ohmlet .door-tag { background: rgba(255,255,255,0.7); color: #14181F; border: 1.5px solid rgba(20,24,31,0.25); font-family: 'Nunito', var(--font-body); font-size: 0.78rem; font-weight: 700; letter-spacing: 0; text-transform: none; }
+  .door-ohmlet:hover { box-shadow: 0 13px 0 #14181F; }
+  .door-ohmlet .door-art img { max-height: 210px; filter: drop-shadow(0 12px 20px rgba(20,24,31,0.18)); }
 
   /* ONKYDRA door: ink / electric blue */
   .door-onkydra { background: radial-gradient(120% 120% at 80% 0%, #1a1c4d 0%, #0e0f23 60%); color: #f6f4ef; box-shadow: 0 18px 40px rgba(14,15,35,0.4); }
