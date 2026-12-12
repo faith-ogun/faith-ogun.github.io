@@ -61,7 +61,6 @@ const HL = 2;
           <span class="onk-status"><span class="onk-pulse"></span> In construction</span>
           <h1 class="onk-h1">Regulatory DNA, resolved to the <span class="onk-blue">cell type</span>.</h1>
           <p class="onk-lede">Most maps of regulatory DNA come from bulk tissue, which averages every cell type together. Onkydra assembles them instead from single-cell chromatin data scattered across small public studies, then ranks the regulatory elements and transcription factors a given cell type depends on. A switch that is specific is specific in a particular cell, so the resolution of the map decides whether the answer is usable at all.</p>
-          <p class="onk-next">The next step needs a laboratory. I am looking for a route to one, through a co-founder, a contract laboratory or a venture programme.</p>
           <div class="onk-cta">
             <a href="#how" class="onk-btn onk-btn-primary">How it works</a>
             <a href="https://onkydra.com" target="_blank" rel="noopener" class="onk-btn onk-btn-ghost">Visit onkydra.com</a>
@@ -132,6 +131,20 @@ const HL = 2;
       </div>
     </section>
 
+    <!-- WHERE THIS GOES NEXT -->
+    <section class="onk-next-sec">
+      <div class="container onk-next-grid">
+        <div>
+          <p class="onk-label">Collaborators wanted</p>
+          <h2 class="onk-h2">Where this goes next</h2>
+        </div>
+        <div>
+          <p class="onk-text dark">The method is computational and the next step is not. Testing what the maps predict means measuring it in cells, and that is the bottleneck now. I am looking for collaborators with wet-lab capability, and applied to Conception X's Venture Scientist 100 in December 2026.</p>
+          <a href="mailto:faithogundimu25@rcsi.ie?subject=Onkydra%20collaboration" class="onk-btn onk-btn-primary">Get in touch about a collaboration</a>
+        </div>
+      </div>
+    </section>
+
     <!-- THE ATLAS -->
     <section class="onk-atlas">
       <div class="container onk-atlas-grid">
@@ -156,11 +169,9 @@ const HL = 2;
           <p class="onk-label light">Lineage</p>
           <h2 class="onk-h2 on-dark">Built for the Gemini XPRIZE.</h2>
           <p class="onk-xprize-text">Top 100 in the Build with Gemini XPRIZE, from more than 1,400 teams and about 26,000 participants, 2026.</p>
-          <p class="onk-xprize-text">Applied to Conception X's Venture Scientist 100 for the 2027 cohort, December 2026.</p>
           <p class="onk-xprize-text dim">Onkydra grows out of my PhD research on regulatory DNA, and I build and maintain it myself.</p>
           <div class="onk-cta">
-            <a href="mailto:faithogundimu25@rcsi.ie?subject=Onkydra" class="onk-btn onk-btn-light">Talk to me about Onkydra</a>
-            <a href="https://onkydra.com" target="_blank" rel="noopener" class="onk-btn onk-btn-outline-light">Visit onkydra.com</a>
+            <a href="https://onkydra.com" target="_blank" rel="noopener" class="onk-btn onk-btn-light">Visit onkydra.com</a>
           </div>
         </div>
       </div>
@@ -195,8 +206,6 @@ const HL = 2;
   .onk-btn-ghost { background: transparent; color: var(--ink); border-color: rgba(14,15,35,0.25); }
   .onk-btn-ghost:hover { background: var(--ink); color: #fff; }
   .onk-btn-light { background: #fff; color: var(--ink); }
-  .onk-btn-outline-light { background: transparent; color: #fff; border-color: rgba(246,244,239,0.4); }
-  .onk-btn-outline-light:hover { background: #fff; color: var(--ink); }
   .onk-xprize .onk-cta { margin-top: 1.2rem; }
   .onk-btn-light:hover { background: var(--blue); color: #fff; transform: translateY(-2px); }
 
@@ -217,8 +226,7 @@ const HL = 2;
   .onk-pulse { width: 8px; height: 8px; background: var(--blue); border-radius: 50%; animation: onk-pulse 2s cubic-bezier(.25,.46,.45,.94) infinite; }
   @keyframes onk-pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.25); } }
   .onk-h1 { font-size: clamp(2.2rem, 4.8vw, 3.6rem); font-weight: 700; line-height: 1.06; letter-spacing: -0.03em; color: var(--ink); margin-bottom: 1.3rem; max-width: 18ch; }
-  .onk-lede { font-size: 1.14rem; line-height: 1.7; color: var(--slate); max-width: 64ch; margin-bottom: 1.2rem; }
-  .onk-next { font-size: 1.08rem; line-height: 1.6; color: var(--ink); font-weight: 600; max-width: 64ch; padding-left: 1rem; border-left: 3px solid var(--blue); margin-bottom: 1.8rem; }
+  .onk-lede { font-size: 1.14rem; line-height: 1.7; color: var(--slate); max-width: 64ch; margin-bottom: 1.8rem; }
   .onk-cta { display: flex; gap: 0.8rem; flex-wrap: wrap; }
   .onk-hero-art { display: grid; place-items: center; }
   .onk-hero-art img { width: min(100%, 300px); height: auto; filter: drop-shadow(0 24px 40px rgba(6,0,249,0.28)); animation: onk-float 6s ease-in-out infinite; }
@@ -245,6 +253,11 @@ const HL = 2;
   .onk-step-title { font-size: 1.3rem; font-weight: 700; color: var(--cream); margin: 0.7rem 0 0.6rem; letter-spacing: -0.01em; }
   .onk-step-text { font-size: 1.06rem; line-height: 1.65; color: rgba(246,244,239,0.78); }
 
+  /* WHERE THIS GOES NEXT */
+  .onk-next-sec { background: var(--mist); padding-block: clamp(3.5rem, 8vh, 5.5rem); border-bottom: 1px solid var(--mist-2); }
+  .onk-next-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(1.5rem, 5vw, 4rem); align-items: start; }
+  .onk-text.dark { color: var(--ink); font-size: 1.16rem; margin-bottom: 1.6rem; }
+
   /* ATLAS */
   .onk-atlas { background: #fff; padding-block: clamp(4rem, 9vh, 6.5rem); }
   .onk-atlas-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
@@ -264,7 +277,7 @@ const HL = 2;
   .onk-xprize-text.dim { color: rgba(246,244,239,0.72); font-size: 1.06rem; }
 
   @media (max-width: 900px) {
-    .onk-hero-grid, .onk-atlas-grid { grid-template-columns: 1fr; }
+    .onk-hero-grid, .onk-atlas-grid, .onk-next-grid { grid-template-columns: 1fr; }
     .onk-hero-art { display: none; }
     .onk-diagram { grid-template-columns: 1fr; max-width: 420px; margin-inline: auto; }
     .onk-arrow { transform: rotate(90deg); margin-inline: auto; }
