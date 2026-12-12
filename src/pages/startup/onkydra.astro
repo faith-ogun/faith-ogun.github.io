@@ -24,19 +24,6 @@ const steps = [
   },
 ];
 
-// panel 1: scattered public studies (x, y, r)
-const studies = [
-  [52, 46, 22], [118, 30, 13], [168, 62, 27], [70, 112, 16], [136, 118, 20], [196, 128, 11], [30, 150, 9],
-];
-// panel 3: lanes with peak heights (one lane highlighted)
-const lanes = [
-  [5, 12, 4, 9, 15, 6, 3, 11, 7, 4],
-  [3, 6, 14, 5, 4, 10, 6, 3, 8, 12],
-  [8, 22, 6, 18, 10, 26, 9, 20, 12, 7],
-  [10, 4, 7, 12, 5, 3, 9, 6, 14, 5],
-  [4, 9, 5, 3, 11, 7, 13, 4, 6, 9],
-];
-const HL = 2;
 ---
 <BaseLayout
   title="Onkydra · Startup Corner · Faith Ogundimu"
@@ -66,51 +53,31 @@ const HL = 2;
             <a href="https://onkydra.com" target="_blank" rel="noopener" class="onk-btn onk-btn-ghost">Visit onkydra.com</a>
           </div>
         </div>
-        <div class="onk-hero-art" aria-hidden="true">
-          <img src="/assets/onkydra/mark.png" alt="" width="326" height="366" />
+        <div class="onk-hero-art" data-mark>
+          <canvas class="onk-dotmark" data-src="/assets/onkydra/mark.png" data-rgb="6,0,249" data-count="1700" aria-label="The Onkydra mark, drawn as a field of dots"></canvas>
+          <img class="onk-mark-fallback" src="/assets/onkydra/mark.png" alt="" width="326" height="366" />
+          <span class="onk-hint" aria-hidden="true">Drag to spin</span>
         </div>
       </div>
     </section>
 
-    <!-- THE MAP (diagram) -->
-    <section class="onk-map">
-      <div class="container">
-        <p class="onk-label">The idea in one picture</p>
-        <div class="onk-diagram" role="img" aria-label="Small public single-cell studies are assembled into one atlas, which is split into a regulatory map for each cell type, with one cell type highlighted.">
-          <figure class="onk-panel">
-            <svg viewBox="0 0 240 170" aria-hidden="true">
-              {studies.map(([x, y, r], i) => (
-                <circle cx={x} cy={y} r={r} fill={i % 3 === 0 ? '#0600f9' : '#0e0f23'} fill-opacity={i % 3 === 0 ? 0.85 : 0.14} stroke="#0e0f23" stroke-opacity="0.35" stroke-width="1.5" />
-              ))}
-            </svg>
-            <figcaption>Public single-cell studies</figcaption>
-          </figure>
-          <span class="onk-arrow" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 12h32m-9-8 9 8-9 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <figure class="onk-panel">
-            <svg viewBox="0 0 240 170" aria-hidden="true">
-              <rect x="30" y="22" width="180" height="126" rx="16" fill="#0e0f23" />
-              {Array.from({ length: 7 }).map((_, r) => Array.from({ length: 11 }).map((_, c) => (
-                <circle cx={48 + c * 14.4} cy={40 + r * 15} r="3.2" fill={(r * 11 + c) % 5 === 0 ? '#0600f9' : '#f1f5f9'} fill-opacity={(r * 11 + c) % 5 === 0 ? 1 : 0.55} />
-              )))}
-            </svg>
-            <figcaption>One assembled atlas</figcaption>
-          </figure>
-          <span class="onk-arrow" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 12h32m-9-8 9 8-9 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <figure class="onk-panel">
-            <svg viewBox="0 0 240 170" aria-hidden="true">
-              {lanes.map((peaks, i) => (
-                <g transform={`translate(18 ${14 + i * 30})`}>
-                  <rect x="0" y="0" width="204" height="24" rx="7" fill={i === HL ? '#0600f9' : '#e2e8f0'} />
-                  {peaks.map((h, j) => (
-                    <rect x={10 + j * 19.4} y={21 - Math.min(h, 18)} width="6" height={Math.min(h, 18)} rx="2" fill={i === HL ? '#ffffff' : '#3d4152'} fill-opacity={i === HL ? 0.95 : 0.45} />
-                  ))}
-                </g>
-              ))}
-            </svg>
-            <figcaption>Regulatory map, cell type by cell type</figcaption>
-          </figure>
+    <!-- THE MAP: scroll-driven -->
+    <section class="onk-map" data-atlas>
+      <div class="onk-map-sticky">
+        <div class="container onk-map-grid">
+          <div class="onk-map-copy">
+            <p class="onk-label">The idea in one picture</p>
+            <ol class="onk-map-steps">
+              <li data-step class="is-active"><span class="mono">01</span><div><strong>Public single-cell studies</strong><span>Small studies, scattered across public archives, each a partial view.</span></div></li>
+              <li data-step><span class="mono">02</span><div><strong>One assembled atlas</strong><span>Brought together into one atlas, with every cell type kept apart.</span></div></li>
+              <li data-step><span class="mono">03</span><div><strong>A regulatory map per cell type</strong><span>The elements each cell type depends on. Hover a lane to light it.</span></div></li>
+            </ol>
+          </div>
+          <div class="onk-map-stage">
+            <canvas role="img" aria-label="Dots from scattered public studies flow together into one atlas, then sort into a regulatory map for each cell type, with one cell type highlighted in blue."></canvas>
+          </div>
         </div>
-        <p class="onk-map-caption">Read one way, the map says which regulatory elements a cell type depends on. Read the other way, it says what a sequence would need to be read there and stay silent next door.</p>
+        <p class="onk-map-caption" data-caption>Read one way, the map says which regulatory elements a cell type depends on. Read the other way, it says what a sequence would need to be read there and stay silent next door.</p>
       </div>
     </section>
 
@@ -166,7 +133,10 @@ const HL = 2;
     <!-- XPRIZE -->
     <section class="onk-xprize">
       <div class="container onk-xprize-grid">
-        <div class="onk-xprize-mark"><img src="/assets/onkydra/mark-white.png" alt="" width="326" height="366" loading="lazy" /></div>
+        <div class="onk-xprize-mark" data-mark>
+          <canvas class="onk-dotmark" data-src="/assets/onkydra/mark-white.png" data-rgb="246,244,239" data-count="1100" aria-hidden="true"></canvas>
+          <img class="onk-mark-fallback" src="/assets/onkydra/mark-white.png" alt="" width="326" height="366" loading="lazy" />
+        </div>
         <div>
           <p class="onk-label light">Lineage</p>
           <h2 class="onk-h2 on-dark">Built for the Gemini XPRIZE.</h2>
@@ -180,6 +150,13 @@ const HL = 2;
     </section>
   </div>
 </BaseLayout>
+
+<script>
+  import { initDotMark, initAtlas } from '../../scripts/onkydra-motion';
+  document.querySelectorAll<HTMLCanvasElement>('canvas.onk-dotmark').forEach((c) => initDotMark(c));
+  const atlas = document.querySelector<HTMLElement>('[data-atlas]');
+  if (atlas) initAtlas(atlas);
+</script>
 
 <style>
   .onk {
@@ -230,20 +207,35 @@ const HL = 2;
   .onk-h1 { font-size: clamp(2.2rem, 4.8vw, 3.6rem); font-weight: 700; line-height: 1.06; letter-spacing: -0.03em; color: var(--ink); margin-bottom: 1.3rem; max-width: 18ch; }
   .onk-lede { font-size: 1.14rem; line-height: 1.7; color: var(--slate); max-width: 64ch; margin-bottom: 1.8rem; }
   .onk-cta { display: flex; gap: 0.8rem; flex-wrap: wrap; }
-  .onk-hero-art { display: grid; place-items: center; }
-  .onk-hero-art img { width: min(100%, 300px); height: auto; filter: drop-shadow(0 24px 40px rgba(6,0,249,0.28)); animation: onk-float 6s ease-in-out infinite; }
-  @keyframes onk-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  .onk-hero-art { position: relative; aspect-ratio: 1 / 1.04; width: 100%; max-width: 480px; justify-self: center; }
+  .onk-hero-art::before { content: ""; position: absolute; inset: 12%; border-radius: 50%; background: radial-gradient(circle, rgba(6,0,249,0.12), transparent 68%); pointer-events: none; }
+  .onk-dotmark { position: absolute; inset: 0; display: block; cursor: grab; touch-action: pan-y; }
+  .onk-dotmark.is-dragging { cursor: grabbing; }
+  .onk-mark-fallback { position: absolute; inset: 22%; width: 56%; height: auto; margin: auto; }
+  [data-mark].is-live .onk-mark-fallback { display: none; }
+  .onk-hint { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); font-family: var(--font-mono); font-size: 0.95rem; color: var(--slate-dim); opacity: 0; transition: opacity 0.6s ease; pointer-events: none; }
+  [data-mark].is-live .onk-hint { opacity: 0.8; }
+  [data-mark].is-touched .onk-hint { opacity: 0; }
 
-  /* MAP DIAGRAM */
-  .onk-map { background: var(--mist); padding-block: clamp(3.5rem, 8vh, 5.5rem); border-top: 1px solid var(--mist-2); }
-  .onk-diagram { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: stretch; gap: clamp(0.6rem, 2vw, 1.4rem); }
-  .onk-panel { margin: 0; display: flex; flex-direction: column; justify-content: space-between; background: #fff; border: 1px solid var(--mist-2); border-radius: 20px; padding: 1.2rem 1.2rem 1rem; box-shadow: 0 14px 34px rgba(14,15,35,0.07); }
-  .onk-panel svg { width: 100%; height: auto; display: block; }
-  .onk-panel figcaption { font-family: var(--font-mono); font-size: 0.95rem; color: var(--ink); text-align: center; margin-top: 0.8rem; }
-  .onk-panel:last-of-type figcaption { color: var(--blue); }
-  .onk-arrow { color: var(--blue); width: 40px; display: grid; place-items: center; align-self: center; }
-  .onk-arrow svg { width: 40px; height: 24px; }
-  .onk-map-caption { font-family: 'Comfortaa', var(--font-body); font-size: clamp(1.15rem, 2vw, 1.4rem); font-weight: 600; line-height: 1.5; color: var(--ink); max-width: 70ch; margin: clamp(1.8rem, 4vh, 2.6rem) auto 0; text-align: center; }
+  /* MAP: scroll-driven */
+  .onk-map { position: relative; height: 270vh; background: var(--mist); border-top: 1px solid var(--mist-2); }
+  .onk-map-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-top: 4.5rem; padding-bottom: 2rem; overflow: hidden; }
+  .onk-map-grid { display: grid; grid-template-columns: 320px 1fr; gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; width: 100%; }
+  .onk-map-steps { list-style: none; padding: 0; margin: 0.4rem 0 0; display: grid; gap: 1.3rem; }
+  .onk-map-steps li { display: grid; grid-template-columns: 2.4rem 1fr; gap: 0.6rem; opacity: 0.38; transition: opacity 0.5s ease; }
+  .onk-map-steps li.is-active { opacity: 1; }
+  .onk-map-steps li > span { font-size: 0.95rem; color: var(--blue); padding-top: 0.2rem; }
+  .onk-map-steps strong { display: block; font-family: 'Comfortaa', var(--font-body); font-size: 1.25rem; font-weight: 700; color: var(--ink); margin-bottom: 0.3rem; }
+  .onk-map-steps li div span { font-size: 1.04rem; line-height: 1.5; color: var(--slate); }
+  .onk-map-steps li.is-active strong { color: var(--blue); }
+  .onk-map-stage { position: relative; height: min(64vh, 560px); }
+  .onk-map-stage canvas { position: absolute; inset: 0; display: block; }
+  .onk-map-caption { font-family: 'Comfortaa', var(--font-body); font-size: clamp(1.1rem, 1.8vw, 1.35rem); font-weight: 600; line-height: 1.5; color: var(--ink); max-width: 70ch; margin: 1.4rem auto 0; padding-inline: 1.5rem; text-align: center; opacity: 0; transform: translateY(10px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .onk-map-caption.is-shown { opacity: 1; transform: none; }
+  .onk-map.is-static { height: auto; }
+  .onk-map.is-static .onk-map-sticky { position: static; height: auto; padding-block: 4rem; }
+  .onk-map.is-static .onk-map-steps li { opacity: 1; }
+  .onk-map.is-static .onk-map-caption { opacity: 1; transform: none; }
 
   /* HOW (dark) */
   .onk-how { background: var(--ink); padding-block: clamp(4rem, 9vh, 6.5rem); }
@@ -273,19 +265,25 @@ const HL = 2;
   /* XPRIZE (dark) */
   .onk-xprize { position: relative; background: var(--ink); padding-block: clamp(4rem, 9vh, 6.5rem); overflow: hidden; }
   .onk-xprize::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 55% 70% at 0% 50%, rgba(6,0,249,0.22), transparent 70%); pointer-events: none; }
-  .onk-xprize-grid { position: relative; display: grid; grid-template-columns: 200px 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
-  .onk-xprize-mark img { width: 100%; max-width: 200px; height: auto; filter: drop-shadow(0 0 30px rgba(6,0,249,0.5)); }
+  .onk-xprize-grid { position: relative; display: grid; grid-template-columns: 260px 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+  .onk-xprize-mark { position: relative; aspect-ratio: 1 / 1.04; width: 100%; max-width: 260px; }
+  .onk-xprize-mark .onk-dotmark { filter: drop-shadow(0 0 14px rgba(6,0,249,0.75)); }
   .onk-xprize .onk-h2 { margin-bottom: 1.1rem; }
   .onk-xprize-text { font-size: 1.14rem; line-height: 1.65; color: var(--cream); max-width: 60ch; margin-bottom: 0.7rem; }
   .onk-xprize-text.dim { color: rgba(246,244,239,0.72); font-size: 1.06rem; }
 
   @media (max-width: 900px) {
     .onk-hero-grid, .onk-atlas-grid, .onk-next-grid { grid-template-columns: 1fr; }
-    .onk-hero-art { display: none; }
-    .onk-diagram { grid-template-columns: 1fr; max-width: 420px; margin-inline: auto; }
-    .onk-arrow { transform: rotate(90deg); margin-inline: auto; }
+    .onk-hero-art { max-width: 300px; order: -1; }
+    .onk-map-grid { grid-template-columns: 1fr; gap: 1rem; }
+    .onk-map-steps { gap: 0.5rem; }
+    .onk-map-steps li { display: none; }
+    .onk-map-steps li.is-active { display: grid; }
+    .onk-map.is-static .onk-map-steps li { display: grid; }
+    .onk-map-stage { height: 48svh; }
+    .onk-map-caption { font-size: 1.05rem; margin-top: 0.8rem; }
     .onk-steps { grid-template-columns: 1fr; }
     .onk-xprize-grid { grid-template-columns: 1fr; }
-    .onk-xprize-mark { max-width: 120px; }
+    .onk-xprize-mark { max-width: 150px; }
   }
 </style>
