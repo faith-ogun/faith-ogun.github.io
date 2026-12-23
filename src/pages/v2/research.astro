@@ -1,0 +1,298 @@
+---
+// Prototype of the redesigned Research page. Lives on the `redesign` branch only.
+import V2 from '../../layouts/V2.astro';
+import HoverVideo from '../../components/HoverVideo.astro';
+import { themes, elbow } from '../../data/themes';
+
+const stats = [
+  { n: 98, post: '%', text: 'of the genome does not code for protein' },
+  { n: 5000, post: '+', text: 'whole genomes searched, from TCGA and ICGC' },
+  { n: 511503, post: '', text: 'nuclei in SCARLET, my chromatin atlas of the human breast' },
+  { n: 627812, post: '', text: 'regulatory elements mapped in the atlas' },
+];
+
+// What I combine, drawn as points around the folded chromatin.
+const methods = [
+  { label: 'Whole genomes', x: 5, y: 25 },
+  { label: 'Single-cell chromatin maps', x: 7, y: 75 },
+  { label: '3D genome contact', x: 22, y: 87 },
+  { label: 'Deep learning', x: 45, y: 95 },
+];
+
+type Chip = { t: string; tone?: 'gold' };
+type Paper = { year: string; img: string; video?: string; title: string; authors: string; venue: string; chips: Chip[]; links: { href: string; label: string }[] };
+
+// Only work that has been submitted, or whose preprint is about to appear, goes here.
+const scarlet: Paper = {
+  year: '2026', img: '/assets/scarlet-teaser.jpg', video: '/assets/scarlet-teaser.mp4',
+  title: 'A single-nucleus chromatin atlas of the human breast reveals enrichment of inherited breast cancer risk in tumour-associated luminal regulatory elements',
+  authors: 'Faith Ogundimu, Laurène Syx, Nicolas Servant, Sinéad Toomey, Simon J. Furney',
+  venue: 'First-author paper, with Institut Curie',
+  chips: [{ t: 'bioRxiv preprint coming soon' }],
+  links: [
+    { href: 'https://github.com/faith-ogun/scarlet', label: 'Code' },
+    { href: 'https://doi.org/10.5281/zenodo.24333975', label: 'Data' },
+  ],
+};
+const scarletFacts = [
+  { n: '87', text: 'tumour and normal samples' },
+  { n: '23', text: 'cell states' },
+  { n: '4.9×', text: 'enrichment of inherited risk in the elements luminal cells gain in tumours' },
+];
+
+const papers: Paper[] = [
+  {
+    year: '2026', img: '/assets/review-teaser.jpg', video: '/assets/review-teaser.mp4',
+    title: 'Deciphering the Non-coding Cancer Genome through Deep Learning and Multiomic Integration',
+    authors: 'Faith Ogundimu, Sinéad Toomey, Simon J. Furney', venue: 'Submitted to npj Genomic Medicine',
+    chips: [{ t: 'In minor revision' }],
+    links: [{ href: 'https://www.nature.com/collections/cajbhbfeee', label: 'Collection' }],
+  },
+  {
+    year: '2026', img: '/assets/brand-teaser.jpg', video: '/assets/brand-teaser.mp4',
+    title: 'Multimodal genomic features in exhaled breath and plasma in advanced non-small cell lung cancer',
+    authors: "David O'Reilly, Faith Ogundimu, et al.", venue: 'BRAND study, Beaumont RCSI Cancer Centre',
+    chips: [{ t: 'Submitted' }, { t: 'cfDNA methylation analyses' }],
+    links: [{ href: 'https://github.com/faith-ogun/BRAND-cfDNA-methylation', label: 'Code' }],
+  },
+];
+
+const earlier: Paper[] = [
+  {
+    year: '2025', img: '/assets/bioslate-image.png',
+    title: 'BioSLATE: Biomarker Selection and Synthetic Lethality Analysis for Therapeutic Exploration in HGSOC',
+    authors: 'Faith Ogundimu, Metin Yazar, Colm J. Ryan', venue: 'Breakthrough Cancer Research Summer Student Scholarship',
+    chips: [{ t: 'Best Lay Presentation', tone: 'gold' }, { t: '30/30 poster', tone: 'gold' }],
+    links: [
+      { href: '/assets/bioslate.pdf', label: 'Paper' },
+      { href: 'https://github.com/faith-ogun/bioslate-hgsoc-core', label: 'Code' },
+      { href: 'https://bioslate.streamlit.app/', label: 'Website' },
+    ],
+  },
+  {
+    year: '2025', img: '/assets/final-year-image.png',
+    title: 'Using Neural Networks and Foundation Models to Understand Gene Regulation in the MCF-7 Breast Cancer Cell Line',
+    authors: 'Faith Ogundimu, Simon J. Furney', venue: 'Final-year dissertation, Dublin City University',
+    chips: [{ t: '98% model accuracy' }],
+    links: [
+      { href: '/assets/final-year.pdf', label: 'Paper' },
+      { href: 'https://github.com/faith-ogun/BIO1018-Chromatin-Accessibility-ML', label: 'Code' },
+    ],
+  },
+];
+
+// Her own name in bold wherever it appears in an author list.
+const authorParts = (a: string) => a.split(/(Faith Ogundimu)/);
+
+const why = 'Most common cancer-risk variants sit in the 98% we used to call junk. If we can read it, we can find the mutations that turn a healthy cell into a tumour, and the weak points that could treat it.';
+---
+<V2 title="Research · Faith Ogundimu" description="Papers and research themes: non-coding driver mutations, deep learning for genomics and 3D regulatory mapping in breast cancer." current="Research">
+  <section class="r-hero">
+    <div class="r-hero-text">
+      <p class="r-kicker">Research</p>
+      <h1>I build tools to read the DNA that doesn't code for protein, <span>and to find the mutations in it that drive breast cancer.</span></h1>
+      <ul class="r-stats">
+        {stats.map((s, i) => (
+          <li data-reveal style={`--rd:${0.15 + i * 0.08}s`}>
+            <strong data-count={s.n} data-pre="" data-post={s.post}>{s.n.toLocaleString('en-IE')}{s.post}</strong>
+            <span>{s.text}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="r-rings" data-reveal aria-hidden="true">
+      <i class="ring r1"></i><i class="ring r2"></i><i class="ring r3"></i>
+      <img src="/assets/home/chromatin.webp" alt="" width="1254" height="1254" />
+      {methods.map((m, i) => (
+        <span class="r-dot" style={`left:${m.x}%;top:${m.y}%;--d:${0.5 + i * 0.14}s`}><i></i>{m.label}</span>
+      ))}
+    </div>
+  </section>
+
+  <section class="sec" id="contents" aria-labelledby="h-papers">
+    <header class="sec-head" data-reveal><span class="sec-no">1</span><h2 id="h-papers">Papers</h2></header>
+
+    <article class="feat" data-reveal data-hover-card>
+      <HoverVideo src={scarlet.video!} poster={scarlet.img} alt={`Animated summary: ${scarlet.title}`} ratio="16/9" rounded="24px" class="p-media" />
+      <div class="feat-body">
+        <p class="p-meta"><span class="p-year">{scarlet.year}</span>{scarlet.chips.map((c) => (<span class:list={['chip', c.tone]}><i></i>{c.t}</span>))}</p>
+        <h3>{scarlet.title}</h3>
+        <p class="p-authors">{authorParts(scarlet.authors).map((part) => (part === 'Faith Ogundimu' ? <strong>{part}</strong> : part))}</p>
+        <p class="p-venue">{scarlet.venue}</p>
+        <ul class="feat-facts">
+          {scarletFacts.map((f) => (<li><strong>{f.n}</strong><span>{f.text}</span></li>))}
+        </ul>
+        <p class="p-links">
+          {scarlet.links.map((l) => (<a href={l.href} target="_blank" rel="noopener">{l.label}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg></a>))}
+        </p>
+      </div>
+    </article>
+
+    <div class="p-grid">
+      {papers.map((p, i) => (
+        <article class="pcard" data-reveal data-hover-card style={`--rd:${i * 0.08}s`}>
+          <HoverVideo src={p.video!} poster={p.img} alt={`Animated summary: ${p.title}`} ratio="16/9" rounded="20px" class="p-media" />
+          <p class="p-meta"><span class="p-year">{p.year}</span>{p.chips.map((c) => (<span class:list={['chip', c.tone]}><i></i>{c.t}</span>))}</p>
+          <h3>{p.title}</h3>
+          <p class="p-authors">{authorParts(p.authors).map((part) => (part === 'Faith Ogundimu' ? <strong>{part}</strong> : part))}</p>
+          <p class="p-venue">{p.venue}</p>
+          <p class="p-links">
+            {p.links.map((l) => (<a href={l.href} target="_blank" rel="noopener">{l.label}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg></a>))}
+          </p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="r-why" aria-label="Why this work matters">
+    <p class="r-why-k">Why this work matters</p>
+    <p class="r-why-t" data-fill aria-label={why}>{why.split(' ').map((w) => (<span class="w" aria-hidden="true">{w}{' '}</span>))}</p>
+  </section>
+
+  <section class="sec" aria-labelledby="h-themes">
+    <header class="sec-head" data-reveal><span class="sec-no">2</span><h2 id="h-themes">Research themes</h2></header>
+    <div class="th-grid">
+      {themes.map((t, i) => (
+        <article class="th-card" data-reveal style={`--rd:${(i % 2) * 0.08}s`}>
+          <div class="th-stage" aria-hidden="true">
+            <div class="t-canvas">
+              <img src={t.img} alt="" width="1200" height="1200" loading="lazy" />
+              <svg viewBox="0 0 1200 1200">
+                {t.pts.map((pt, j) => (<polyline points={elbow(pt)} pathLength="1" style={`--d:${0.35 + j * 0.14}s`} />))}
+                {t.pts.map(([, px, py]) => (<circle cx={px} cy={py} r="17" />))}
+              </svg>
+              {t.pts.map(([label, , , lx, ly, side], j) => (
+                <span class={`pt pt-${side}`} style={`${side === 'r' ? `left:${lx / 12}%` : `right:${100 - lx / 12}%`};top:${ly / 12}%;--d:${0.7 + j * 0.14}s`}>{label}</span>
+              ))}
+            </div>
+          </div>
+          <h3><span class="t-no">{i + 1}</span>{t.title}</h3>
+          <p>{t.desc}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="sec r-last" aria-labelledby="h-before">
+    <header class="sec-head" data-reveal><span class="sec-no">3</span><h2 id="h-before">Before the PhD</h2></header>
+    <div class="p-grid">
+      {earlier.map((p, i) => (
+        <article class="pcard" data-reveal style={`--rd:${i * 0.08}s`}>
+          <div class="p-media p-still"><img src={p.img} alt="" loading="lazy" /></div>
+          <p class="p-meta"><span class="p-year">{p.year}</span>{p.chips.map((c) => (<span class:list={['chip', c.tone]}><i></i>{c.t}</span>))}</p>
+          <h3>{p.title}</h3>
+          <p class="p-authors">{authorParts(p.authors).map((part) => (part === 'Faith Ogundimu' ? <strong>{part}</strong> : part))}</p>
+          <p class="p-venue">{p.venue}</p>
+          <p class="p-links">
+            {p.links.map((l) => (<a href={l.href} target="_blank" rel="noopener">{l.label}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg></a>))}
+          </p>
+        </article>
+      ))}
+    </div>
+  </section>
+</V2>
+
+<style is:global>
+  /* hero: statement and numbers on the left, methods around the chromatin on the right */
+  .r-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: clamp(1.5rem, 4vw, 4.5rem); align-items: center; padding: clamp(7rem, 17vh, 10rem) var(--gutter) 0; }
+  .r-kicker { font-size: 1.1875rem; font-weight: 600; color: var(--blue); margin-bottom: 1.2rem; }
+  .r-kicker::before { content: ''; display: inline-block; width: 0.55em; height: 0.55em; border-radius: 50%; background: var(--gold); margin-right: 0.6rem; }
+  .r-hero h1 { font-size: clamp(2.2rem, 4.3vw, 4rem); font-weight: 600; line-height: 1.03; letter-spacing: -0.04em; max-width: 19em; text-wrap: balance; }
+  .r-hero h1 span { color: #8d94ad; }
+  .r-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem clamp(1.5rem, 4vw, 4rem); margin-top: clamp(2rem, 6vh, 3.6rem); max-width: 44rem; }
+  .r-stats li { display: grid; align-content: start; gap: 0.4rem; padding-top: 0.9rem; border-top: 1px solid var(--rule); }
+  .r-stats strong { font-size: clamp(2.2rem, 4vw, 3.6rem); font-weight: 500; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+  .r-stats span { font-size: 1.0625rem; color: var(--ink-2); max-width: 22em; }
+
+  .r-rings { position: relative; aspect-ratio: 1; width: 100%; max-width: 40rem; justify-self: end; }
+  .ring { position: absolute; border-radius: 50%; }
+  .ring.r1 { inset: 0; background: #f7f9ff; }
+  .ring.r2 { width: 74%; aspect-ratio: 1; top: 5%; right: 5%; background: #eef2ff; }
+  .ring.r3 { width: 48%; aspect-ratio: 1; top: 12%; right: 12%; background: #e3e9ff; }
+  .r-rings img { position: absolute; width: 60%; height: auto; left: 31%; top: 10%; }
+  .r-dot { position: absolute; display: flex; align-items: center; gap: 0.6rem; translate: -6px -50%; font-size: 1.0625rem; font-weight: 500; white-space: nowrap; }
+  .r-dot i { width: 12px; height: 12px; border-radius: 50%; background: var(--blue); flex: none; }
+  .js .r-rings .r-dot { opacity: 0; transform: translateY(8px); transition: opacity 0.5s var(--d), transform 0.7s var(--ease) var(--d); }
+  .js .r-rings.is-in .r-dot { opacity: 1; transform: none; }
+
+  /* papers */
+  .chip { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.9375rem; font-weight: 600; color: var(--blue); background: var(--wash); padding: 0.28rem 0.75rem; border-radius: 999px; }
+  .chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); }
+  .chip.gold i { background: var(--gold); }
+  .p-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.6rem; }
+  .p-year { font-family: var(--mono); font-size: 0.9375rem; color: var(--ink-2); margin-right: 0.3rem; }
+  .p-authors { color: var(--ink); }
+  .p-authors strong { font-weight: 700; }
+  .p-venue { color: var(--ink-2); font-size: 1.0625rem; }
+  .p-links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.4rem; }
+  .p-links a { display: inline-flex; align-items: center; gap: 0.4rem; text-decoration: none; font-size: 1.0625rem; font-weight: 600; padding: 0.5rem 1rem; border: 1.5px solid var(--ink); border-radius: 999px; transition: background 0.25s, color 0.25s, border-color 0.25s; }
+  .p-links svg { width: 18px; height: 18px; transition: transform 0.4s var(--ease); }
+  .p-links a:hover { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .p-links a:hover svg { transform: translate(2px, -2px); }
+  .p-media { background: var(--wash); box-shadow: inset 0 0 0 1px var(--rule); }
+  .p-media video, .p-still img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .p-still { aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; }
+  .p-still img { object-position: 50% 0; }
+
+  .feat { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; padding-bottom: clamp(2.2rem, 6vh, 4rem); margin-bottom: clamp(2.2rem, 6vh, 4rem); border-bottom: 1px solid var(--rule); }
+  .feat-body { display: grid; gap: 0.75rem; }
+  .feat h3 { font-size: clamp(1.5rem, 2.25vw, 2.1rem); font-weight: 600; line-height: 1.12; letter-spacing: -0.025em; margin: 0.2rem 0; text-wrap: pretty; }
+  .feat-facts { display: grid; grid-template-columns: 0.8fr 0.7fr 1.5fr; gap: 1rem 1.6rem; margin: 0.6rem 0 0.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+  .feat-facts li { display: grid; gap: 0.2rem; align-content: start; }
+  .feat-facts strong { font-size: clamp(1.7rem, 2.5vw, 2.3rem); font-weight: 500; line-height: 1; letter-spacing: -0.03em; color: var(--blue); }
+  .feat-facts span { font-size: 1rem; line-height: 1.35; color: var(--ink-2); }
+
+  .p-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 4vw, 4rem); }
+  .pcard { display: grid; gap: 0.65rem; align-content: start; }
+  .pcard .p-media { margin-bottom: 0.7rem; transition: transform 0.6s var(--ease); }
+  .pcard:hover .p-media { transform: translateY(-6px); }
+  .pcard h3 { font-size: clamp(1.3rem, 1.8vw, 1.65rem); font-weight: 600; line-height: 1.16; letter-spacing: -0.02em; margin: 0.1rem 0; text-wrap: pretty; }
+
+  /* why it matters: one statement on the footer's blue */
+  .r-why { margin-top: clamp(3rem, 9vh, 6.5rem); padding: clamp(3.5rem, 11vh, 7rem) var(--gutter); background: var(--blue); color: #fff; }
+  .r-why-k { font-family: var(--mono); font-size: 1rem; color: var(--gold); margin-bottom: 1.4rem; }
+  .r-why-t { font-size: clamp(1.9rem, 4vw, 3.6rem); font-weight: 600; line-height: 1.06; letter-spacing: -0.035em; max-width: 24em; text-wrap: pretty; }
+  .r-why .fill-ready .w, .r-why-t.fill-ready .w { color: rgba(255, 255, 255, 0.36); }
+  .r-why-t.fill-ready .w.on { color: #fff; }
+
+  /* themes, all four open */
+  .th-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; }
+  .th-card { background: var(--wash); border-radius: 28px; padding: 0 clamp(1.4rem, 2.4vw, 2.2rem) clamp(1.6rem, 2.4vw, 2.2rem); }
+  .th-stage { position: relative; aspect-ratio: 1 / 0.74; }
+  .th-card h3 { display: flex; align-items: center; gap: 0.9rem; font-size: clamp(1.4rem, 2.1vw, 1.9rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.03em; margin: 0 0 0.7rem; }
+  .th-card h3 .t-no { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .th-card p { color: var(--ink-2); max-width: 54ch; }
+  .th-card polyline { stroke-dashoffset: 0; }
+  .th-card circle, .th-card .pt { opacity: 1; }
+  .js .th-card:not(.is-in) polyline { stroke-dashoffset: 1; }
+  .js .th-card:not(.is-in) circle, .js .th-card:not(.is-in) .pt { opacity: 0; }
+  .th-card.is-in polyline { transition: stroke-dashoffset 0.7s var(--ease) var(--d); }
+  .th-card.is-in .pt { transition: opacity 0.5s var(--d); }
+  .th-card.is-in circle { transition: opacity 0.3s 0.3s; }
+
+  .r-last { padding-bottom: clamp(3rem, 9vh, 6.5rem); }
+
+  @media (max-width: 1100px) {
+    .feat { grid-template-columns: 1fr; }
+    .th-grid { grid-template-columns: 1fr; }
+    .th-stage { aspect-ratio: 1 / 0.62; }
+  }
+  @media (max-width: 900px) {
+    .r-hero { grid-template-columns: 1fr; padding-top: 6.5rem; }
+    .r-rings { justify-self: center; max-width: 30rem; }
+    .r-dot { font-size: 0.9375rem; }
+    .r-rings img { width: 50%; left: 43%; top: 14%; }
+  }
+  @media (max-width: 760px) {
+    .p-grid { grid-template-columns: 1fr; }
+    .feat-facts { grid-template-columns: 1fr 1fr; }
+    .feat-facts li:last-child { grid-column: 1 / -1; }
+    .th-stage { aspect-ratio: 1 / 0.9; }
+    .th-card .t-canvas { top: 4%; height: 92%; }
+    .th-card .t-canvas svg, .th-card .pt { display: none; }
+  }
+  @media (max-width: 520px) {
+    .r-stats { grid-template-columns: 1fr 1fr; gap: 1.2rem 1rem; }
+    .r-stats strong { font-size: 1.9rem; }
+  }
+</style>
