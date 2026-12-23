@@ -59,15 +59,14 @@ const record = [
           <div class="fold-obj" data-obj>
             <div class="fold-tilt" data-tilt>
               <img src="/assets/home/chromatin.webp" alt="" width="1254" height="1254" draggable="false" />
-              <i class="pin" data-pin="enhancer" style="left:70.73%;top:44.18%"></i>
-              <i class="pin is-gold" data-pin="mutation" style="left:57.5%;top:47.69%"></i>
-              <i class="pin" data-pin="promoter" style="left:63.8%;top:58.93%"></i>
+              <div class="fold-gl" data-gl></div>
             </div>
           </div>
           </div>
           <div class="fold-stage" data-stage-host data-stage="0">
             <svg class="leaders" data-leaders aria-hidden="true" preserveAspectRatio="none">
               <polyline data-l="enhancer" /><polyline data-l="mutation" /><polyline data-l="promoter" />
+              <circle data-d="enhancer" r="6" /><circle data-d="mutation" r="12" /><circle data-d="promoter" r="6" />
             </svg>
             <ul class="labels" aria-hidden="true">
               <li data-label="enhancer" class="is-red"><strong>Enhancer</strong><span>A DNA switch</span></li>
@@ -191,16 +190,20 @@ const record = [
   .fold { position: relative; height: 340vh; }
   .fold-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
   .fold-clip { position: absolute; inset: 0; z-index: 1; -webkit-mask-image: linear-gradient(to right, transparent 30%, #000 37%); mask-image: linear-gradient(to right, transparent 30%, #000 37%); }
-  .fold-obj { --s: min(46vw, 78vh); position: absolute; width: var(--s); height: var(--s); right: calc(var(--gutter) + 12.5rem); top: calc(50% - var(--s) / 2); transform-origin: 57.5% 47.69%; will-change: transform; cursor: grab; touch-action: pan-y; z-index: 1; }
-  .fold-obj.is-dragging { cursor: grabbing; }
+  .fold-obj { --s: min(46vw, 78vh); position: absolute; width: var(--s); height: var(--s); right: calc(var(--gutter) + 12.5rem); top: calc(50% - var(--s) / 2); transform-origin: 57.5% 47.69%; will-change: transform; z-index: 1; }
   .fold-tilt { position: relative; width: 100%; height: 100%; will-change: transform; }
-  .fold-tilt img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
-  .pin { position: absolute; width: 0; height: 0; }
-  .pin::after { content: ''; position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(11, 16, 27, 0.35); }
-  .pin.is-gold::after { left: -13px; top: -13px; width: 26px; height: 26px; }
+  .fold-tilt img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; transition: opacity 0.4s; }
+  .fold-gl { position: absolute; left: 50%; top: 50%; width: 105.27%; height: 105.27%; transform: translate(-50%, -50%); opacity: 0; transition: opacity 0.4s; }
+  .fold-gl canvas:focus-visible { outline: 2px solid var(--blue); outline-offset: -6px; border-radius: 50%; }
+  .is-3d .fold-gl { opacity: 1; }
+  .is-3d .fold-tilt img { opacity: 0; }
+  .no-3d .fold-gl { display: none; }
+  .is-zoomed .fold-gl { pointer-events: none; }
+  .no-3d .hint-drag { display: none; }
   .fold-stage { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 
   .leaders { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .leaders circle { fill: none; stroke: #fff; stroke-width: 2; filter: drop-shadow(0 0 1px rgba(11, 16, 27, 0.5)); }
   .leaders polyline { stroke: var(--ink); stroke-width: 1.3; filter: drop-shadow(0 0 1.2px #fff) drop-shadow(0 0 1.2px #fff); }
   .labels { position: absolute; right: var(--gutter); top: 50%; transform: translateY(-50%); display: grid; gap: clamp(2.6rem, 9vh, 5.5rem); width: 11.5rem; }
   .labels li { display: grid; gap: 0.15rem; }
@@ -265,7 +268,7 @@ const record = [
   .foot-links span { margin-left: auto; opacity: 0.8; }
 
   @media (max-width: 900px) {
-    .labels, .leaders, .pin { display: none; }
+    .labels, .leaders { display: none; }
     .fold-clip { -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent 58%); mask-image: linear-gradient(to bottom, #000 50%, transparent 58%); }
     .hints .hint-note { display: none; }
     .hints { grid-template-columns: 1fr auto; font-size: 1rem; }
