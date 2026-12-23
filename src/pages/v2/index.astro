@@ -35,10 +35,10 @@ const themes = [
 const aboutLede = "I work on the part of the genome that doesn't make protein, and the mutations in it that drive breast cancer.";
 
 const record = [
-  { k: 'Now', tone: 'blue', icon: 'pin', fig: 'Year 2 of my PhD', v: 'Genomic Oncology Research Group, RCSI, Dublin. Fellow at Unaite, Paris.' },
-  { k: 'Funding', tone: 'teal', icon: 'coin', fig: '€150,000+', count: 150000, pre: '€', post: '+', v: 'In research funding, as a Government of Ireland Postgraduate Scholar.' },
-  { k: 'Built', tone: 'red', icon: 'cup', fig: '5 hackathon wins', count: 5, pre: '', post: ' hackathon wins', v: 'More than $50,000 in prizes, and one app on the App Store.' },
-  { k: 'Before', tone: 'gold', icon: 'cap', fig: 'First Class Honours', v: 'B.Sc. Genetics and Cell Biology, Dublin City University. Second in the cohort.' },
+  { k: 'Now', icon: 'pin', fig: 'Year 2 of my PhD', v: 'Genomic Oncology Research Group, RCSI, Dublin. Fellow at Unaite, Paris.' },
+  { k: 'Funding', icon: 'coin', fig: '€150,000+', count: 150000, pre: '€', post: '+', v: 'In research funding, as a Government of Ireland Postgraduate Scholar.' },
+  { k: 'Built', icon: 'cup', fig: '5 hackathon wins', count: 5, pre: '', post: ' hackathon wins', v: 'More than $50,000 in prizes, and one app on the App Store.' },
+  { k: 'Before', icon: 'cap', fig: 'First Class Honours', v: 'B.Sc. Genetics and Cell Biology, Dublin City University. Second in the cohort.' },
 ];
 ---
 <!doctype html>
@@ -190,7 +190,7 @@ const record = [
           </div>
           <ul class="record">
             {record.map((r, i) => (
-              <li class={`rec tone-${r.tone}`} data-reveal style={`--rd:${i * 0.07}s`}>
+              <li class="rec" data-reveal style={`--rd:${i * 0.07}s`}>
                 <span class="rec-ic" aria-hidden="true">
                   {r.icon === 'pin' && (<svg viewBox="0 0 48 48"><ellipse class="a-ring" cx="24" cy="41" rx="9" ry="3" /><g class="a-pin"><path d="M24 40S12 29.5 12 20a12 12 0 0 1 24 0c0 9.5-12 20-12 20z" /><circle cx="24" cy="20" r="4.5" /></g></svg>)}
                   {r.icon === 'coin' && (<svg viewBox="0 0 48 48"><g class="a-coin"><circle cx="24" cy="24" r="17" /><path d="M30.5 17.5a9 9 0 1 0 0 13M14.5 22h10.5M14.5 26.5h9" /></g></svg>)}
@@ -397,16 +397,18 @@ const record = [
   .fill-ready .w.on { color: var(--ink); }
   .about-text { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 2.5rem; }
   .record { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: clamp(0.6rem, 2vh, 1.4rem); }
-  .rec { --tone: var(--blue); --tint: #eef2ff; display: grid; align-content: start; gap: 0.35rem; padding: 1.4rem 1.5rem 1.6rem; border-radius: 24px; background: var(--tint); transition: transform 0.5s var(--ease), box-shadow 0.4s; }
-  .rec.tone-teal { --tone: var(--teal); --tint: #e4f3f6; }
-  .rec.tone-red { --tone: var(--red); --tint: #fdeded; }
-  .rec.tone-gold { --tone: #8a6a00; --tint: #fff5cf; }
-  .js .rec[data-reveal].is-in:hover { transform: translateY(-6px); box-shadow: 0 16px 34px rgba(11, 16, 27, 0.1); transition-delay: 0s; }
-  .rec-ic { display: grid; place-items: center; width: 62px; height: 62px; border-radius: 20px; background: #fff; color: var(--tone); margin-bottom: 1rem; }
+  .rec { display: grid; align-content: start; gap: 0.35rem; padding: 1.4rem 1.5rem 1.6rem; border-radius: 24px; background: var(--wash); transition: transform 0.5s var(--ease), box-shadow 0.4s, background 0.35s, color 0.35s; }
+  .rec-ic { display: grid; place-items: center; width: 62px; height: 62px; border-radius: 20px; background: #fff; color: var(--blue); margin-bottom: 1rem; }
   .rec-ic svg { width: 38px; height: 38px; stroke-width: 2.6; overflow: visible; }
-  .rec-k { font-size: 1rem; font-weight: 600; color: var(--tone); }
+  .rec-k { font-size: 1rem; font-weight: 600; color: var(--blue); transition: color 0.35s; }
   .rec-fig { font-size: clamp(1.5rem, 2.2vw, 2.05rem); font-weight: 600; line-height: 1.08; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-  .rec-v { font-size: 1.0625rem; line-height: 1.45; color: var(--ink-2); margin-top: 0.3rem; }
+  .rec-v { font-size: 1.0625rem; line-height: 1.45; color: var(--ink-2); margin-top: 0.3rem; transition: color 0.35s; }
+  /* on hover a card takes the footer's blue */
+  @media (hover: hover) {
+    .js .rec[data-reveal].is-in:hover { transform: translateY(-6px); background: var(--blue); color: #fff; box-shadow: 0 16px 34px rgba(19, 61, 226, 0.26); transition-delay: 0s; }
+    .rec:hover .rec-k { color: var(--gold); }
+    .rec:hover .rec-v { color: rgba(255, 255, 255, 0.88); }
+  }
   /* the icons move when their card is hovered */
   .rec-ic svg * { transform-box: fill-box; transform-origin: center; }
   .a-ring { opacity: 0.35; }
