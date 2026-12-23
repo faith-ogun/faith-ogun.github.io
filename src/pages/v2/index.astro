@@ -2,7 +2,7 @@
 // Prototype of the redesigned Home page. Lives on the `redesign` branch only.
 import { getCollection } from 'astro:content';
 import { newsByDate } from '../../data/news';
-import { cvUrl } from '../../data/site';
+import { cvUrl, logoUrl } from '../../data/site';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
@@ -11,15 +11,15 @@ const latestPost = posts[0];
 const latestNews = newsByDate[0];
 
 const index = [
-  { name: 'Research', href: '/research', what: 'Papers on the regulatory genome in cancer', latest: 'SCARLET, a chromatin atlas of the human breast. Preprint coming soon.' },
-  { name: 'Projects', href: '/projects', what: 'AI tools for medicine, built at hackathons', latest: 'NCypher took first place in Built with Claude: Life Sciences.' },
-  { name: 'Writing', href: '/blog', what: 'Journal club reads and build notes', latest: latestPost?.data.title ?? '' },
-  { name: 'News', href: '/news', what: 'A dated record of what happened', latest: latestNews?.title ?? '' },
-  { name: 'Startup Corner', href: '/startup', what: 'Two ventures: Ohmlet and Onkydra', latest: 'Ohmlet is on the App Store.' },
+  { name: 'Research', href: '/research', tone: 'blue', what: 'Papers on the regulatory genome in cancer', latest: 'SCARLET, a chromatin atlas of the human breast. Preprint coming soon.' },
+  { name: 'Projects', href: '/projects', tone: 'red', what: 'AI tools for medicine, built at hackathons', latest: 'NCypher took first place in Built with Claude: Life Sciences.' },
+  { name: 'Blog', href: '/blog', tone: 'teal', what: 'Journal club reads and build notes', latest: latestPost?.data.title ?? '' },
+  { name: 'News', href: '/news', tone: 'gold', what: 'A dated record of what happened', latest: latestNews?.title ?? '' },
+  { name: 'Startup Corner', href: '/startup', tone: 'blue', what: 'Two ventures: Ohmlet and Onkydra', latest: 'Ohmlet is on the App Store.' },
 ];
 
 const record = [
-  { k: 'Now', v: 'Second-year PhD researcher, Genomic Oncology Research Group, RCSI University of Medicine and Health Sciences, Dublin.' },
+  { k: 'Now', v: 'Second-year PhD researcher, Genomic Oncology Research Group, RCSI University of Medicine and Health Sciences, Dublin. Fellow, Unaite, Paris.' },
   { k: 'Funding', v: 'More than €150,000 in research funding, as a Government of Ireland Postgraduate Scholar.' },
   { k: 'Built', v: 'Five hackathon wins and more than $50,000 in prizes. One app on the App Store.' },
   { k: 'Before', v: 'B.Sc. Genetics and Cell Biology, Dublin City University. First Class Honours, second in the cohort.' },
@@ -32,69 +32,84 @@ const record = [
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
     <title>Faith Ogundimu · Decoding the non-coding</title>
-    <meta name="description" content="Faith Ogundimu is a PhD researcher in cancer genomics at RCSI, Dublin, working on the non-coding, regulatory genome and the mutations in it that drive breast cancer." />
+    <meta name="description" content="Faith Ogundimu is a PhD researcher in cancer genomics at RCSI, Dublin. She looks for mutations in non-coding DNA that can drive breast cancer." />
+    <link rel="icon" href={logoUrl} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
   </head>
   <body>
     <a class="skip" href="#contents">Skip to contents</a>
     <header class="top">
-      <a class="top-name" href="/v2/">Faith Ogundimu</a>
+      <a class="top-logo" href="/v2/" aria-label="Faith Ogundimu, home"><img src={logoUrl} alt="" width="48" height="48" /></a>
       <nav aria-label="Primary">
+        <a href="/v2/" aria-current="page">Home</a>
         <a href="/research">Research</a>
         <a href="/projects">Projects</a>
-        <a href="/blog">Writing</a>
         <a href="/news">News</a>
+        <a href="/blog">Blog</a>
         <a href="/startup">Startup Corner</a>
       </nav>
     </header>
 
     <main>
-      <section class="locus" data-locus aria-label="One stretch of the human genome, drawn and explained in four steps">
-        <div class="locus-sticky">
-          <canvas aria-hidden="true"></canvas>
-          <div class="locus-stage" data-stage-host data-stage="0">
-            <p class="plate-no"><span>Fig. 1. One stretch of genome</span><span data-counter>1 / 4</span></p>
-
-            <div class="labels" aria-hidden="true">
-              <span class="lab l1" style="--u:0.181">protein-coding exons</span>
-              <span class="lab l2" style="--u:0.64">promoter, where the gene starts</span>
-              <span class="lab l2" style="--u:0.86">enhancer</span>
-              <span class="lab l3 is-red" style="--u:0.48">one changed base</span>
+      <section class="fold" data-fold aria-label="Folded chromatin, with an enhancer, a promoter and one changed base">
+        <div class="fold-sticky">
+          <div class="fold-clip">
+          <div class="fold-obj" data-obj>
+            <div class="fold-tilt" data-tilt>
+              <img src="/assets/home/chromatin.webp" alt="" width="1254" height="1254" draggable="false" />
+              <i class="pin" data-pin="enhancer" style="left:70.73%;top:44.18%"></i>
+              <i class="pin is-gold" data-pin="mutation" style="left:57.5%;top:47.69%"></i>
+              <i class="pin" data-pin="promoter" style="left:63.8%;top:58.93%"></i>
             </div>
+          </div>
+          </div>
+          <div class="fold-stage" data-stage-host data-stage="0">
+            <svg class="leaders" data-leaders aria-hidden="true" preserveAspectRatio="none">
+              <polyline data-l="enhancer" /><polyline data-l="mutation" /><polyline data-l="promoter" />
+            </svg>
+            <ul class="labels" aria-hidden="true">
+              <li data-label="enhancer" class="is-red"><strong>Enhancer</strong><span>A DNA switch</span></li>
+              <li data-label="mutation"><strong>Mutation</strong><span>One changed base</span></li>
+              <li data-label="promoter" class="is-teal"><strong>Promoter</strong><span>Where a cell starts reading a gene</span></li>
+            </ul>
 
             <div class="captions">
               <div class="cap c0">
-                <h1>Decoding the non&#8209;coding.</h1>
-                <p>I'm Faith Ogundimu, a PhD researcher in cancer genomics. This thread is one stretch of the human genome. Scroll to read it.</p>
+                <p class="role">PhD researcher in cancer genomics<span>RCSI, Dublin · Unaite, Paris</span></p>
+                <h1 aria-label="Faith Ogundimu"><span aria-hidden="true">Fa<i class="idot">ı</i>th<br />Ogundimu</span></h1>
+                <p class="lede">I look for mutations in non-coding DNA that can drive breast cancer.</p>
               </div>
               <div class="cap c1">
-                <h2>Two per cent codes for protein.</h2>
-                <p>Pulled straight, the thread becomes a line. The thick marks are the parts that code for protein, drawn to scale: 2% of its length.</p>
+                <h2>98% of DNA does not code for protein.</h2>
+                <p class="lede">It holds the switches. Inside the cell it folds, and the fold brings a switch into contact with the gene it controls.</p>
               </div>
               <div class="cap c2">
-                <h2>The rest holds the switches.</h2>
-                <p>Regulatory elements sit far from the genes they control. They loop through space to reach a gene's start and set when, where and how strongly it is read.</p>
-              </div>
-              <div class="cap c3">
-                <h2>One changed base can drive a cancer.</h2>
-                <p>Alter a switch and no protein changes, yet a gene can be turned up or down for good. Finding the changes that drive breast cancer is my PhD.</p>
+                <h2>One changed base can turn a gene up or down.</h2>
+                <p class="lede">Which changes in non-coding DNA help drive breast cancer? Answering that is my PhD.</p>
               </div>
             </div>
+
+            <p class="hints">
+              <span class="hint-follow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7" /></svg>Follow the mutation</span>
+              <span class="hint-drag"><svg viewBox="0 0 32 24" aria-hidden="true"><ellipse cx="16" cy="13" rx="13" ry="6" /><path d="m7 4 3 4-5 1" /></svg>Drag to turn</span>
+              <span class="hint-note"><em>Illustration</em>Folded chromatin</span>
+            </p>
           </div>
         </div>
       </section>
 
       <section class="contents" id="contents" aria-label="Contents">
-        <h2 class="sec-title">What is here</h2>
+        <h2 class="sec-title">What's here</h2>
         <ul class="index">
           {index.map((r) => (
             <li>
-              <a href={r.href}>
-                <span class="ix-name">{r.name}</span>
+              <a href={r.href} class={`tone-${r.tone}`}>
+                <span class="ix-name"><i class="grain" aria-hidden="true"></i>{r.name}</span>
                 <span class="ix-what">{r.what}</span>
                 <span class="ix-latest">{r.latest}</span>
+                <svg class="ix-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
               </a>
             </li>
           ))}
@@ -104,12 +119,11 @@ const record = [
       <section class="about" aria-label="About">
         <figure class="portrait">
           <img src="/assets/faith-about-1.jpg" alt="Faith Ogundimu in graduation robes" loading="lazy" />
-          <figcaption>Fig. 2. The author, on graduating from Dublin City University.</figcaption>
         </figure>
         <div class="about-body">
-          <h2 class="sec-title">Who is writing</h2>
-          <p class="about-lede">I look for the non-coding mutations that drive breast cancer, in Professor Simon Furney's group at RCSI in Dublin.</p>
-          <p>To find which non-coding regions matter, and in which cells, I combine single-cell chromatin maps with 3D genome contact and machine learning. My first-author paper, SCARLET, is a single-nucleus chromatin atlas of the human breast built from 511,503 nuclei. I built its contact layer as a visiting researcher at Institut Curie in Paris.</p>
+          <h2 class="sec-title">About me</h2>
+          <p class="about-lede">I work on the part of the genome that doesn't make protein, and the mutations in it that drive breast cancer.</p>
+          <p>I'm in Professor Simon Furney's Genomic Oncology Research Group at RCSI in Dublin. To find which non-coding regions matter, and in which cells, I combine single-cell chromatin maps with 3D genome contact and machine learning. My first-author paper, SCARLET, is a single-nucleus chromatin atlas of the human breast built from 511,503 nuclei. I built its contact layer as a visiting researcher at Institut Curie in Paris.</p>
           <p>I also build AI tools for medicine at hackathons, and as a fellow in the inaugural Unaite cohort for AI in Biology I'm building a model of the tumour microenvironment from incomplete spatial data.</p>
           <dl class="record">
             {record.map((r) => (<><dt>{r.k}</dt><dd>{r.v}</dd></>))}
@@ -119,7 +133,7 @@ const record = [
     </main>
 
     <footer class="foot">
-      <p class="foot-line">Write to me at <a href="mailto:faithogundimu25@rcsi.ie">faithogundimu25@rcsi.ie</a>.</p>
+      <p class="foot-line">Write to me at <a href="mailto:faithogundimu25@rcsi.ie">faithogundimu25@rcsi.ie</a></p>
       <p class="foot-links">
         <a href={cvUrl}>CV</a>
         <a href="https://github.com/faith-ogun">GitHub</a>
@@ -129,119 +143,146 @@ const record = [
     </footer>
 
     <script>
-      import { initLocus } from '../../scripts/locus';
-      const el = document.querySelector<HTMLElement>('[data-locus]');
-      if (el) initLocus(el);
+      import { initFold } from '../../scripts/fold';
+      const el = document.querySelector<HTMLElement>('[data-fold]');
+      if (el) initFold(el);
     </script>
   </body>
 </html>
 
 <style is:global>
   :root {
-    --paper: #faf7f0;
-    --paper-2: #f1ecdf;
-    --ink: #1b2a8a;
-    --text: #14183a;
-    --text-2: #474b6b;
-    --rule: rgba(27, 42, 138, 0.22);
-    --red: #e2482d;
-    --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
-    --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
-    --gutter: clamp(1.25rem, 7vw, 6.5rem);
+    --ink: #0b101b;
+    --ink-2: #49506a;
+    --blue: #133de2;
+    --red: #cc2929;
+    --teal: #00748a;
+    --gold: #ffc800;
+    --wash: #f1f4ff;
+    --rule: #dfe3f0;
+    --sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --mono: 'DM Mono', ui-monospace, Menlo, monospace;
+    --gutter: clamp(1.25rem, 4.2vw, 4.5rem);
     --ease: cubic-bezier(0.16, 1, 0.3, 1);
   }
   *, *::before, *::after { box-sizing: border-box; }
-  html { background: var(--paper); color: var(--text); -webkit-text-size-adjust: 100%; scrollbar-color: var(--ink) var(--paper); }
-  body { margin: 0; font-family: var(--serif); font-size: 1.1875rem; line-height: 1.55; font-optical-sizing: auto; }
-  ::selection { background: var(--ink); color: var(--paper); }
-  a { color: inherit; text-decoration-color: var(--rule); text-decoration-thickness: 1px; text-underline-offset: 0.22em; transition: text-decoration-color 0.25s, color 0.25s; }
-  a:hover { text-decoration-color: currentColor; }
-  a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+  html { background: #fff; color: var(--ink); -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font-family: var(--sans); font-size: 1.125rem; line-height: 1.55; }
+  ::selection { background: var(--blue); color: #fff; }
+  a { color: inherit; }
+  a:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
   h1, h2, p, ul, dl, dd, figure { margin: 0; }
   ul { padding: 0; list-style: none; }
-  .skip { position: absolute; left: -999px; top: 0; background: var(--ink); color: var(--paper); padding: 0.6rem 1rem; z-index: 20; }
+  svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .skip { position: absolute; left: -999px; top: 0; background: var(--blue); color: #fff; padding: 0.6rem 1rem; z-index: 30; }
   .skip:focus { left: 0; }
 
   /* header */
-  .top { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; justify-content: space-between; align-items: baseline; gap: 1.5rem; padding: 1.15rem var(--gutter) 0.95rem; background: var(--paper); border-bottom: 1px solid var(--rule); }
-  .top-name { white-space: nowrap; font-size: 1.25rem; font-weight: 500; color: var(--ink); text-decoration: none; letter-spacing: -0.005em; }
-  .top nav { display: flex; gap: clamp(0.9rem, 2.4vw, 2.2rem); font-size: 1.0625rem; }
-  .top nav a { text-decoration: none; color: var(--text); }
-  .top nav a:hover { color: var(--ink); text-decoration: underline; }
+  .top { position: fixed; inset: 0 0 auto 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding: 1.1rem var(--gutter); pointer-events: none; }
+  .top > * { pointer-events: auto; }
+  .top-logo img { display: block; width: 52px; height: 52px; border-radius: 50%; }
+  .top nav { display: flex; gap: clamp(0.4rem, 1.6vw, 1.6rem); font-size: 1.0625rem; background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(10px); padding: 0.45rem 0.6rem; border-radius: 999px; }
+  .top nav a { text-decoration: none; padding: 0.3rem 0.7rem; border-radius: 999px; transition: background 0.2s, color 0.2s; }
+  .top nav a:hover { background: var(--wash); color: var(--blue); }
+  .top nav a[aria-current] { color: var(--blue); font-weight: 600; }
+  .top nav a[aria-current]::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--blue); margin-right: 0.5rem; vertical-align: 0.12em; }
 
-  /* the locus */
-  .locus { position: relative; height: 430vh; }
-  .locus-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-  .locus canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
-  .locus canvas:active { cursor: grabbing; }
-  .locus-stage { position: absolute; inset: 0; pointer-events: none; }
-  .plate-no { position: absolute; top: 5.2rem; left: var(--gutter); right: var(--gutter); display: flex; justify-content: space-between; font-style: italic; font-size: 1rem; color: var(--text-2); }
-  .plate-no span:last-child { font-family: var(--mono); font-style: normal; font-size: 0.9375rem; }
+  /* the fold */
+  .fold { position: relative; height: 340vh; }
+  .fold-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+  .fold-clip { position: absolute; inset: 0; z-index: 1; -webkit-mask-image: linear-gradient(to right, transparent 30%, #000 37%); mask-image: linear-gradient(to right, transparent 30%, #000 37%); }
+  .fold-obj { --s: min(46vw, 78vh); position: absolute; width: var(--s); height: var(--s); right: calc(var(--gutter) + 12.5rem); top: calc(50% - var(--s) / 2); transform-origin: 57.5% 47.69%; will-change: transform; cursor: grab; touch-action: pan-y; z-index: 1; }
+  .fold-obj.is-dragging { cursor: grabbing; }
+  .fold-tilt { position: relative; width: 100%; height: 100%; will-change: transform; }
+  .fold-tilt img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
+  .pin { position: absolute; width: 0; height: 0; }
+  .pin::after { content: ''; position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(11, 16, 27, 0.35); }
+  .pin.is-gold::after { left: -13px; top: -13px; width: 26px; height: 26px; }
+  .fold-stage { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 
-  .labels { position: absolute; inset: 0; }
-  .lab { position: absolute; left: calc(var(--m) + (100% - 2 * var(--m)) * var(--u)); top: calc(var(--line-y) + 14px); padding-top: 30px; transform: translateX(-50%) translateY(6px); font-style: italic; font-size: 1.0625rem; line-height: 1.25; color: var(--ink); text-align: center; white-space: nowrap; opacity: 0; transition: opacity 0.5s, transform 0.7s var(--ease); }
-  .lab::before { content: ''; position: absolute; left: 50%; top: 0; width: 1px; height: 24px; background: currentColor; opacity: 0.55; }
-  .lab.is-red { color: var(--red); font-weight: 500; }
-  [data-stage='1'] .l1, [data-stage='2'] .l1, [data-stage='3'] .l1,
-  [data-stage='2'] .l2, [data-stage='3'] .l2,
-  [data-stage='3'] .l3 { opacity: 1; transform: translateX(-50%); }
+  .leaders { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .leaders polyline { stroke: var(--ink); stroke-width: 1.3; filter: drop-shadow(0 0 1.2px #fff) drop-shadow(0 0 1.2px #fff); }
+  .labels { position: absolute; right: var(--gutter); top: 50%; transform: translateY(-50%); display: grid; gap: clamp(2.6rem, 9vh, 5.5rem); width: 11.5rem; }
+  .labels li { display: grid; gap: 0.15rem; }
+  .labels strong { font-size: 1.3125rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+  .labels span { font-size: 1rem; line-height: 1.3; color: var(--ink-2); }
+  .labels [data-label='mutation'] { background: rgba(255, 255, 255, 0.92); padding: 0.5rem 0.8rem; margin: -0.5rem -0.8rem; border-radius: 12px; }
+  .labels .is-red strong { color: var(--red); }
+  .labels .is-teal strong { color: var(--teal); }
 
-  .captions { position: absolute; left: var(--gutter); right: var(--gutter); bottom: clamp(2rem, 8vh, 5rem); display: grid; }
-  .cap { grid-area: 1 / 1; align-self: end; max-width: 35rem; opacity: 0; transform: translateY(14px); transition: opacity 0.45s, transform 0.7s var(--ease); }
-  [data-stage='0'] .c0, [data-stage='1'] .c1, [data-stage='2'] .c2, [data-stage='3'] .c3 { opacity: 1; transform: none; transition-delay: 0.12s; }
-  .cap h1 { font-size: clamp(3rem, 7.4vw, 6rem); font-weight: 400; line-height: 0.98; letter-spacing: -0.03em; color: var(--ink); margin-bottom: 1.4rem; text-wrap: balance; }
-  .cap h2 { font-size: clamp(2rem, 4.2vw, 3.25rem); font-weight: 400; line-height: 1.04; letter-spacing: -0.025em; color: var(--ink); margin-bottom: 1rem; text-wrap: balance; }
-  .c3 h2 { color: var(--red); }
-  .cap p { font-size: 1.25rem; line-height: 1.5; color: var(--text); max-width: 31rem; }
+  .captions { position: absolute; left: var(--gutter); top: 50%; transform: translateY(-50%); display: grid; width: min(30rem, 27vw); }
+  .cap { grid-area: 1 / 1; align-self: center; opacity: 0; transform: translateY(16px); transition: opacity 0.45s, transform 0.7s var(--ease); }
+  [data-stage='0'] .c0, [data-stage='1'] .c1, [data-stage='2'] .c2 { opacity: 1; transform: none; transition-delay: 0.1s; }
+  .role { font-size: 1.1875rem; font-weight: 600; line-height: 1.35; margin-bottom: 1.5rem; }
+  .role span { display: block; font-weight: 400; color: var(--blue); }
+  .cap h1 { font-size: clamp(3.4rem, 6.6vw, 6.6rem); font-weight: 600; line-height: 0.94; letter-spacing: -0.035em; margin-bottom: 1.8rem; }
+  .idot { position: relative; font-style: normal; }
+  .idot::after { content: ''; position: absolute; left: 50%; top: 0.2em; width: 0.16em; height: 0.16em; border-radius: 50%; background: var(--gold); transform: translateX(-50%); }
+  .cap h2 { font-size: clamp(2.1rem, 3.6vw, 3.4rem); font-weight: 600; line-height: 1; letter-spacing: -0.035em; margin-bottom: 1.3rem; text-wrap: balance; }
+  .lede { font-size: clamp(1.25rem, 1.75vw, 1.5625rem); line-height: 1.35; letter-spacing: -0.01em; max-width: 24em; }
 
-  .locus.is-static { height: auto; }
-  .locus.is-static .locus-sticky { position: relative; height: auto; overflow: visible; padding-top: 5rem; }
-  .locus.is-static canvas { position: relative; height: 62vh; }
-  .locus.is-static .locus-stage { position: static; }
-  .locus.is-static .plate-no, .locus.is-static .labels { display: none; }
-  .locus.is-static .captions { position: static; display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 2.5rem; padding: 0 var(--gutter) 4rem; }
-  .locus.is-static .cap { grid-area: auto; opacity: 1; transform: none; align-self: start; }
+  .hints { position: absolute; left: var(--gutter); right: var(--gutter); bottom: clamp(1.2rem, 4.5vh, 2.6rem); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; font-size: 1.0625rem; }
+  .hints span { display: inline-flex; align-items: center; gap: 0.7rem; transition: opacity 0.5s; }
+  .hints svg { width: 26px; height: 26px; color: var(--blue); flex: none; }
+  .hint-drag svg { width: 32px; }
+  .hint-note { justify-self: end; }
+  .hint-note em { font-family: var(--mono); font-style: normal; font-size: 0.9375rem; color: var(--blue); margin-right: 0.6rem; }
+  .is-touched .hint-drag, [data-stage='1'] .hint-drag, [data-stage='2'] .hint-drag, [data-stage='1'] .hint-note, [data-stage='2'] .hint-note, [data-stage='2'] .hint-follow { opacity: 0; }
 
   /* sections */
-  .sec-title { font-size: 1.25rem; font-weight: 500; font-style: italic; color: var(--text-2); margin-bottom: 1.6rem; }
-  .contents { padding: clamp(4rem, 10vh, 7rem) var(--gutter) clamp(3rem, 8vh, 6rem); border-top: 1px solid var(--rule); }
-  .index li { border-top: 1px solid var(--rule); }
-  .index li:last-child { border-bottom: 1px solid var(--rule); }
-  .index a { display: grid; grid-template-columns: minmax(12rem, 1fr) minmax(0, 1.25fr) minmax(0, 1.5fr); gap: 0.6rem 2.5rem; align-items: baseline; padding: 1.35rem 0; text-decoration: none; transition: padding 0.5s var(--ease), background 0.3s; }
-  .ix-name { font-size: clamp(2rem, 4vw, 3.1rem); line-height: 1.05; letter-spacing: -0.025em; color: var(--ink); }
-  .ix-what { font-size: 1.1875rem; color: var(--text); }
-  .ix-latest { font-size: 1.125rem; font-style: italic; color: var(--text-2); text-wrap: pretty; }
-  .index a:hover, .index a:focus-visible { padding-left: 1.1rem; background: var(--paper-2); }
-  .index a:hover .ix-name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.14em; }
+  .sec-title { font-size: 1.0625rem; font-weight: 600; color: var(--blue); margin-bottom: 1.4rem; }
+  .contents { padding: clamp(3rem, 8vh, 6rem) var(--gutter); }
+  .index li { border-top: 1.5px solid var(--ink); }
+  .index li:last-child { border-bottom: 1.5px solid var(--ink); }
+  .index a { display: grid; grid-template-columns: minmax(15rem, 1.1fr) minmax(0, 1.1fr) minmax(0, 1.5fr) 2rem; gap: 0.5rem 2.5rem; align-items: center; padding: 1.5rem 0.9rem; margin-inline: -0.9rem; text-decoration: none; border-radius: 14px; transition: background 0.25s; }
+  .ix-name { display: flex; align-items: center; gap: 0.9rem; font-size: clamp(2rem, 4.2vw, 3.6rem); font-weight: 600; line-height: 1; letter-spacing: -0.04em; }
+  .grain { width: 0.26em; height: 0.26em; border-radius: 50%; background: var(--blue); flex: none; transition: transform 0.5s var(--ease); }
+  .tone-red .grain { background: var(--red); }
+  .tone-teal .grain { background: var(--teal); }
+  .tone-gold .grain { background: var(--gold); }
+  .ix-what { font-size: 1.1875rem; font-weight: 500; }
+  .ix-latest { font-size: 1.125rem; color: var(--ink-2); text-wrap: pretty; }
+  .ix-go { width: 28px; height: 28px; color: var(--blue); opacity: 0; transform: translateX(-10px); transition: opacity 0.25s, transform 0.5s var(--ease); }
+  .index a:hover, .index a:focus-visible { background: var(--wash); }
+  .index a:hover .grain { transform: scale(1.6); }
+  .index a:hover .ix-go, .index a:focus-visible .ix-go { opacity: 1; transform: none; }
 
-  .about { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr); gap: clamp(2rem, 6vw, 6rem); padding: clamp(3rem, 8vh, 6rem) var(--gutter); border-top: 1px solid var(--rule); align-items: start; }
-  .portrait img { display: block; width: 100%; height: auto; filter: grayscale(1) contrast(1.05); mix-blend-mode: multiply; }
-  .portrait { background: #dfe3f6; }
-  .portrait figcaption { background: var(--paper); padding-top: 0.7rem; font-style: italic; font-size: 1rem; color: var(--text-2); }
-  .about-lede { font-size: clamp(1.75rem, 3.1vw, 2.5rem); line-height: 1.14; letter-spacing: -0.02em; color: var(--ink); margin-bottom: 1.6rem; text-wrap: balance; }
+  .about { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.7fr); gap: clamp(2rem, 6vw, 6rem); padding: clamp(3rem, 8vh, 6rem) var(--gutter); align-items: start; }
+  .portrait img { display: block; width: 100%; height: auto; border-radius: 22px; }
+  .about-lede { font-size: clamp(1.9rem, 3.5vw, 3rem); font-weight: 600; line-height: 1.06; letter-spacing: -0.035em; margin-bottom: 1.6rem; text-wrap: balance; }
+  .about-body > p:not(.about-lede) { max-width: 70ch; }
   .about-body p + p { margin-top: 1rem; }
-  .about-body > p:not(.about-lede) { max-width: 68ch; }
-  .record { display: grid; grid-template-columns: 7rem minmax(0, 1fr); margin-top: 2.6rem; border-top: 1px solid var(--rule); }
-  .record dt, .record dd { padding: 0.85rem 0; border-bottom: 1px solid var(--rule); }
-  .record dt { font-style: italic; color: var(--text-2); }
-  .record dd { max-width: 62ch; }
+  .record { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); margin-top: 2.6rem; border-top: 1.5px solid var(--ink); }
+  .record dt, .record dd { padding: 0.9rem 0; border-bottom: 1px solid var(--rule); }
+  .record dt { font-weight: 600; color: var(--blue); }
+  .record dd { max-width: 64ch; }
 
-  .foot { padding: clamp(3rem, 8vh, 5rem) var(--gutter) 2.5rem; border-top: 1px solid var(--rule); }
-  .foot-line { font-size: clamp(1.75rem, 3.6vw, 2.75rem); line-height: 1.15; letter-spacing: -0.02em; color: var(--ink); margin-bottom: 2.2rem; }
-  .foot-line a { text-decoration-color: var(--ink); overflow-wrap: anywhere; }
-  .foot-links { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; font-size: 1.0625rem; color: var(--text-2); }
-  .foot-links span { margin-left: auto; }
+  .foot { padding: clamp(3rem, 8vh, 5rem) var(--gutter) 2.5rem; background: var(--blue); color: #fff; }
+  .foot-line { font-size: clamp(1.9rem, 4.4vw, 3.8rem); font-weight: 600; line-height: 1.05; letter-spacing: -0.04em; margin-bottom: 2.4rem; text-wrap: balance; }
+  .foot-line a { text-decoration-color: var(--gold); text-decoration-thickness: 0.08em; text-underline-offset: 0.14em; overflow-wrap: anywhere; }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; font-size: 1.0625rem; }
+  .foot-links a { text-underline-offset: 0.2em; }
+  .foot-links span { margin-left: auto; opacity: 0.8; }
 
+  @media (max-width: 900px) {
+    .labels, .leaders, .pin { display: none; }
+    .fold-clip { -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent 58%); mask-image: linear-gradient(to bottom, #000 50%, transparent 58%); }
+    .hints .hint-note { display: none; }
+    .hints { grid-template-columns: 1fr auto; font-size: 1rem; }
+    .fold-obj { --s: min(92vw, 46vh); right: auto; left: calc(50% - var(--s) / 2); top: 4.6rem; }
+    .captions { top: auto; bottom: 5.6rem; transform: none; width: auto; right: var(--gutter); }
+    .cap { align-self: end; }
+  }
   @media (max-width: 760px) {
-    .top nav a:nth-child(n + 4) { display: none; }
-    .top nav { gap: 0.85rem; font-size: 1rem; }
-    .top-name { font-size: 1.0625rem; }
-    .plate-no { top: 4.4rem; }
-    .labels { display: none; }
-    .cap p { font-size: 1.125rem; }
-    .index a { grid-template-columns: 1fr; padding: 1.1rem 0; }
+    .top nav a:nth-child(n + 5), .top nav a[aria-current] { display: none; }
+    .top nav { font-size: 1rem; gap: 0; }
+    .top-logo img { width: 44px; height: 44px; }
+    .role { font-size: 1.0625rem; margin-bottom: 0.9rem; }
+    .cap h1 { margin-bottom: 1rem; }
+    .index a { grid-template-columns: 1fr; padding: 1.2rem 0.9rem; }
+    .ix-go { display: none; }
     .about { grid-template-columns: 1fr; }
-    .portrait { max-width: 18rem; }
+    .portrait { max-width: 19rem; }
     .record { grid-template-columns: 5.5rem minmax(0, 1fr); }
     .foot-links span { margin-left: 0; width: 100%; }
   }
