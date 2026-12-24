@@ -23,3 +23,7 @@ _local/
 # --- remotion ---
 video/node_modules/
 video/out/
+
+# iCloud conflict copies ("name 2.ext"): never part of the site
+* [2-9]
+* [2-9].*
