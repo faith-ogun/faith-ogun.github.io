@@ -1,6 +1,6 @@
 ---
 // The site's shell: header, footer, type and colour, shared by every page.
-import { cvUrl, logoUrl } from '../data/site';
+import { cvUrl, logoUrl, logoSmallUrl } from '../data/site';
 interface Props { title: string; description: string; current: string; image?: string }
 const { title, description, current, image = logoUrl } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -22,7 +22,7 @@ const nav = [
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" type="image/png" href={logoUrl} />
+    <link rel="icon" type="image/png" href={logoSmallUrl} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -37,7 +37,7 @@ const nav = [
   <body>
     <a class="skip" href="#contents">Skip to contents</a>
     <header class="top" data-top>
-      <a class="top-logo" href="/" aria-label="Faith Ogundimu, home"><img src={logoUrl} alt="" width="48" height="48" /></a>
+      <a class="top-logo" href="/" aria-label="Faith Ogundimu, home"><img src={logoSmallUrl} alt="" width="52" height="52" /></a>
       <nav aria-label="Primary">
         {nav.map((n) => (<a href={n.href} aria-current={n.name === current ? 'page' : undefined}>{n.name}</a>))}
       </nav>

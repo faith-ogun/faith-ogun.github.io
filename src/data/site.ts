@@ -17,3 +17,6 @@ export const cvUrl = `/assets/Faith_Ogundimu_CV.pdf?v=${CV_UPDATED}`;
 // WHEN YOU REPLACE public/assets/faith_logo.png: bump the date below.
 export const LOGO_UPDATED = '2026-08-28';
 export const logoUrl = `/assets/faith_logo.png?v=${LOGO_UPDATED}`;
+// A 256 px copy for the header and the browser tab: the full logo is 1.6 MB, far more
+// than a 52 px mark needs. Remake it from faith_logo.png whenever that file is replaced.
+export const logoSmallUrl = `/assets/faith_logo_256.png?v=${LOGO_UPDATED}`;
