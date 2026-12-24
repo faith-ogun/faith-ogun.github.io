@@ -1,0 +1,225 @@
+---
+// Prototype of the redesigned News page. Lives on the `redesign` branch only.
+import V2 from '../../layouts/V2.astro';
+import { newsByDate, featuredNews, type NewsItem } from '../../data/news';
+
+// Lighter copies of the pictures, made from the originals in public/assets/news.
+const thumb = (img: string) => `/assets/news/t/${img.split('/').pop()!.replace(/\.[a-z]+$/i, '')}.webp`;
+// The filter groups the eleven tags into five.
+const groups: Record<string, string> = {
+  Award: 'Awards', Honour: 'Awards',
+  Paper: 'Research and talks', Poster: 'Research and talks', Talk: 'Research and talks',
+  Grant: 'Grants',
+  Selection: 'Programmes', Programme: 'Programmes', Event: 'Programmes', Mentoring: 'Programmes',
+  Launch: 'Launches',
+};
+const groupOf = (n: NewsItem) => groups[n.tag] ?? 'Programmes';
+const order = ['Awards', 'Research and talks', 'Grants', 'Programmes', 'Launches'];
+const counts = order.map((g) => ({ g, n: newsByDate.filter((x) => groupOf(x) === g).length }));
+const isMedal = (n: NewsItem) => groupOf(n) === 'Awards';
+const cap = (t: string) => (t ? t[0].toUpperCase() + t.slice(1) : t);
+const parts = (n: NewsItem) => { const [where, ...more] = n.venue.split(' · '); return { where: cap(where), more: cap(more.join(' · ')) }; };
+
+const rest = newsByDate.filter((n) => n !== featuredNews);
+// year -> month -> items, newest first
+const years: { year: string; months: { label: string; items: NewsItem[] }[] }[] = [];
+for (const n of rest) {
+  const year = n.date.slice(0, 4);
+  const label = n.display.split(' ')[0];
+  let y = years.find((v) => v.year === year);
+  if (!y) years.push((y = { year, months: [] }));
+  let m = y.months.find((v) => v.label === label);
+  if (!m) y.months.push((m = { label, items: [] }));
+  m.items.push(n);
+}
+const stats = [
+  { n: newsByDate.length, text: 'entries since June 2025' },
+  { n: counts[0].n, text: 'awards and honours' },
+  { n: counts[1].n, text: 'papers, posters and talks' },
+];
+const f = parts(featuredNews);
+---
+<V2 title="News · Faith Ogundimu" description="A dated record of papers, awards, grants, talks and hackathon results from Faith Ogundimu, PhD researcher in cancer genomics at RCSI." current="News">
+  <section class="n-hero">
+    <p class="r-kicker">News</p>
+    <h1>A running record, <span>of papers, awards, grants, talks and the occasional hackathon trophy.</span></h1>
+    <ul class="pj-stats">
+      {stats.map((s, i) => (
+        <li data-reveal style={`--rd:${0.15 + i * 0.08}s`}>
+          <strong data-count={s.n} data-pre="" data-post="">{s.n}</strong>
+          <span>{s.text}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="sec" id="contents" aria-labelledby="h-head">
+    <header class="sec-head" data-reveal><span class="sec-no">1</span><h2 id="h-head">Headline</h2></header>
+    <article class="n-feat" data-reveal>
+      <div class="n-feat-img"><img src={thumb(featuredNews.img)} alt="" /></div>
+      <div class="n-feat-body">
+        <p class="n-meta"><span class="chip"><i></i>{featuredNews.tag}</span><span class="n-date">{featuredNews.display}</span></p>
+        <h3>{featuredNews.title}</h3>
+        <p class="n-where">{f.where}</p>
+        {f.more && <p class="n-more">{f.more}</p>}
+        <p class="p-links">
+          {featuredNews.links.map((l) => (<a href={l.href} target="_blank" rel="noopener">{l.label}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg></a>))}
+        </p>
+      </div>
+    </article>
+  </section>
+
+  <section class="sec n-last" aria-labelledby="h-all">
+    <header class="sec-head" data-reveal><span class="sec-no">2</span><h2 id="h-all">Everything, by date</h2></header>
+    <div class="n-filter" role="group" aria-label="Show only one kind of entry" data-reveal>
+      <button type="button" class="is-on" data-f="all" aria-pressed="true">All<b>{rest.length}</b></button>
+      {counts.map((c) => (<button type="button" data-f={c.g} aria-pressed="false">{c.g}<b>{rest.filter((x) => groupOf(x) === c.g).length}</b></button>))}
+    </div>
+
+    <div class="tl" data-tl>
+      <i class="tl-line" aria-hidden="true"><i class="tl-fill" data-tl-fill></i><i class="tl-grain" data-tl-grain></i></i>
+      {years.map((y) => (
+        <div class="tl-year" data-year>
+          <h3 class="tl-year-h">{y.year}</h3>
+          {y.months.map((m) => (
+            <div class="tl-month" data-month>
+              <p class="tl-month-h">{m.label}<span>{y.year}</span></p>
+              <ul class="tl-items">
+                {m.items.map((n) => {
+                  const p = parts(n);
+                  return (
+                    <li class="n-item" data-g={groupOf(n)} data-reveal>
+                      <div class="n-item-img"><img src={thumb(n.img)} alt="" loading="lazy" /></div>
+                      <div class="n-item-body">
+                        <p class="n-meta"><span class={isMedal(n) ? 'medal' : 'chip'}><i></i>{n.tag}</span></p>
+                        <h4>{n.title}</h4>
+                        <p class="n-where">{p.where}</p>
+                        {p.more && <p class="n-more">{p.more}</p>}
+                        {n.links.length > 0 && (
+                          <p class="p-links">
+                            {n.links.map((l) => (<a href={l.href} target="_blank" rel="noopener">{l.label}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg></a>))}
+                          </p>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <script>
+    // Filter: show one kind of entry; months and years with nothing left fold away.
+    const buttons = [...document.querySelectorAll<HTMLButtonElement>('.n-filter button')];
+    const items = [...document.querySelectorAll<HTMLElement>('.n-item')];
+    const apply = (f: string) => {
+      buttons.forEach((b) => { const on = b.dataset.f === f; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
+      items.forEach((el) => { el.hidden = f !== 'all' && el.dataset.g !== f; if (!el.hidden) el.classList.add('is-in'); });
+      document.querySelectorAll<HTMLElement>('[data-month]').forEach((m) => { m.hidden = !m.querySelector('.n-item:not([hidden])'); });
+      document.querySelectorAll<HTMLElement>('[data-year]').forEach((y) => { y.hidden = !y.querySelector('.n-item:not([hidden])'); });
+      onScroll();
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.f ?? 'all')));
+
+    // A gold grain rides the timeline as the page scrolls.
+    const tl = document.querySelector<HTMLElement>('[data-tl]');
+    const fill = document.querySelector<HTMLElement>('[data-tl-fill]');
+    const grain = document.querySelector<HTMLElement>('[data-tl-grain]');
+    function onScroll() {
+      if (!tl || !fill || !grain) return;
+      const r = tl.getBoundingClientRect();
+      const y = Math.min(r.height, Math.max(0, innerHeight * 0.5 - r.top));
+      fill.style.height = `${y}px`;
+      grain.style.transform = `translate(-50%, ${y}px)`;
+    }
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll);
+    onScroll();
+  </script>
+</V2>
+
+<style is:global>
+  .r-kicker { font-size: 1.1875rem; font-weight: 600; color: var(--blue); margin-bottom: 1.2rem; }
+  .n-hero { padding: clamp(7rem, 16vh, 9.5rem) var(--gutter) 0; }
+  .n-hero h1 { font-size: clamp(2.2rem, 4.3vw, 4rem); font-weight: 600; line-height: 1.03; letter-spacing: -0.04em; max-width: 20em; text-wrap: balance; }
+  .n-hero h1 span { color: #8d94ad; }
+  .pj-stats { display: flex; flex-wrap: wrap; gap: 1.2rem clamp(1.2rem, 2.4vw, 2.6rem); margin-top: clamp(1.6rem, 4vh, 2.6rem); }
+  .pj-stats li { display: grid; gap: 0.3rem; align-content: start; padding-top: 0.8rem; border-top: 1px solid var(--rule); min-width: 9rem; }
+  .pj-stats strong { font-size: clamp(2rem, 3.4vw, 3.1rem); font-weight: 500; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+  .pj-stats span { font-size: 1.0625rem; color: var(--ink-2); }
+
+  .chip { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.9375rem; font-weight: 600; color: var(--blue); background: var(--wash); padding: 0.28rem 0.75rem; border-radius: 999px; }
+  .chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); }
+  .medal { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.9375rem; font-weight: 700; color: var(--ink); background: var(--gold); padding: 0.3rem 0.8rem; border-radius: 999px; }
+  .medal i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
+  .p-links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+  .p-links a { display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none; font-size: 1rem; font-weight: 600; padding: 0.42rem 0.9rem; border: 1.5px solid currentColor; border-radius: 999px; transition: background 0.25s, color 0.25s, border-color 0.25s; }
+  .p-links svg { width: 17px; height: 17px; transition: transform 0.4s var(--ease); }
+  .p-links a:hover { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .p-links a:hover svg { transform: translate(2px, -2px); }
+
+  .n-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.8rem; }
+  .n-date { font-family: var(--mono); font-size: 0.9375rem; color: var(--ink-2); }
+  .n-where { font-weight: 600; font-size: 1.0625rem; }
+  .n-more { color: var(--ink-2); font-size: 1.0625rem; line-height: 1.5; max-width: 62ch; }
+
+  /* headline */
+  .n-feat { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
+  .n-feat-img { aspect-ratio: 16 / 10; border-radius: 24px; overflow: hidden; background: var(--wash); outline: 1.5px solid var(--rule); outline-offset: -1.5px; }
+  .n-feat-img img, .n-item-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .n-feat-body { display: grid; gap: 0.8rem; }
+  .n-feat h3 { font-size: clamp(1.9rem, 3.4vw, 3rem); font-weight: 600; line-height: 1.04; letter-spacing: -0.04em; margin: 0.2rem 0; text-wrap: balance; }
+
+  /* the filter */
+  .n-filter { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: clamp(1.8rem, 5vh, 3rem); }
+  .n-filter button { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 0.55rem; cursor: pointer; font-size: 1.0625rem; font-weight: 600; padding: 0.55rem 1.05rem; border-radius: 999px; background: var(--wash); color: var(--ink); transition: background 0.25s, color 0.25s; }
+  .n-filter b { font-family: var(--mono); font-weight: 500; font-size: 0.9375rem; color: var(--blue); transition: color 0.25s; }
+  .n-filter button:hover { background: #dfe6ff; }
+  .n-filter button.is-on { background: var(--blue); color: #fff; }
+  .n-filter button.is-on b { color: var(--gold); }
+  .n-filter button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+
+  /* the timeline */
+  .tl { --rail: 12.5rem; position: relative; }
+  .tl-month[hidden], .tl-year[hidden] { display: none; }
+  .tl-line { position: absolute; left: var(--rail); top: 0.6rem; bottom: 0; width: 2px; background: var(--rule); border-radius: 2px; }
+  .tl-fill { position: absolute; left: 0; top: 0; width: 100%; height: 0; background: var(--blue); border-radius: 2px; }
+  .tl-grain { position: absolute; left: 50%; top: 0; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 4px #fff, 0 0 0 5.5px rgba(11, 16, 27, 0.5); transform: translate(-50%, 0); }
+  .tl-year + .tl-year { margin-top: clamp(2.5rem, 7vh, 4.5rem); }
+  .tl-year-h { font-size: clamp(2.6rem, 5vw, 4.4rem); font-weight: 600; line-height: 0.9; letter-spacing: -0.05em; margin: 0 0 clamp(1.2rem, 3vh, 2rem); color: var(--ink); width: calc(var(--rail) - 1.6rem); position: relative; z-index: 1; }
+  .tl-month { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); align-items: start; }
+  .tl-month + .tl-month { margin-top: clamp(1.4rem, 4vh, 2.4rem); }
+  .tl-month-h { position: sticky; top: 5.2rem; font-size: clamp(1.6rem, 2.4vw, 2.2rem); font-weight: 600; line-height: 1; letter-spacing: -0.035em; padding-right: 2rem; }
+  .tl-month-h span { display: block; font-family: var(--mono); font-weight: 400; font-size: 0.9375rem; letter-spacing: 0; color: var(--ink-2); margin-top: 0.4rem; }
+  .tl-items { display: grid; gap: clamp(1.6rem, 4vh, 2.4rem); padding-left: clamp(1.8rem, 3.2vw, 3.4rem); }
+  .n-item { position: relative; display: grid; grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); gap: clamp(1.2rem, 2.4vw, 2.2rem); align-items: start; }
+  .n-item[hidden] { display: none; }
+  .n-item::before { content: ''; position: absolute; left: calc(clamp(1.8rem, 3.2vw, 3.4rem) * -1 + 1px); top: 0.7rem; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2.5px solid var(--blue); transform: translateX(-50%); }
+  .n-item-img { aspect-ratio: 16 / 10; border-radius: 18px; overflow: hidden; background: var(--wash); outline: 1.5px solid var(--rule); outline-offset: -1.5px; transition: transform 0.6s var(--ease); }
+  .n-item:hover .n-item-img { transform: translateY(-5px) rotate(-0.6deg); }
+  .n-item-body { display: grid; gap: 0.55rem; align-content: start; }
+  .n-item h4 { font-size: clamp(1.35rem, 1.9vw, 1.75rem); font-weight: 600; line-height: 1.12; letter-spacing: -0.03em; margin: 0.1rem 0 0; text-wrap: pretty; }
+  .n-last { padding-bottom: clamp(3rem, 9vh, 6.5rem); }
+
+  @media (max-width: 1100px) {
+    .n-feat { grid-template-columns: 1fr; }
+    .tl { --rail: 8rem; }
+    .n-item { grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); }
+  }
+  @media (max-width: 760px) {
+    .tl { --rail: 0px; padding-left: 1.6rem; }
+    .tl-line { left: 0.35rem; }
+    .tl-year-h { width: auto; }
+    .tl-month { grid-template-columns: 1fr; }
+    .tl-month-h { position: static; display: flex; align-items: baseline; gap: 0.6rem; margin-bottom: 1rem; padding: 0; }
+    .tl-month-h span { margin: 0; }
+    .tl-items { padding-left: 0; }
+    .n-item { grid-template-columns: 1fr; }
+    .n-item::before { left: calc(-1.25rem + 1px); }
+    .pj-stats li { min-width: 0; flex: 1 1 6rem; }
+  }
+</style>
