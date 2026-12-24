@@ -1,5 +1,5 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import Site from '../../layouts/Site.astro';
 
 // Copy agreed with Faith's Onkydra notes, 12 Dec 2026. Rules: describe Onkydra as it is,
 // with no "pivot" or "formerly" language; no simulation of any kind (virtual patients,
@@ -25,16 +25,18 @@ const steps = [
 ];
 
 ---
-<BaseLayout
+<Site
   title="Onkydra · Startup Corner · Faith Ogundimu"
   description="Onkydra builds cell-type-resolved maps of regulatory DNA from public single-cell chromatin data, and ranks the regulatory elements and transcription factors each cell type depends on. Top 100 in the Build with Gemini XPRIZE. Built by Faith Ogundimu."
+  current="Startup Corner"
 >
+  <link slot="head" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Comfortaa:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <div class="onk">
     <!-- HERO -->
     <section class="onk-hero">
       <div class="onk-dots" aria-hidden="true"></div>
       <div class="container">
-        <a href="/startup" class="onk-back">← Startup Corner</a>
+        <a href="/startup/" class="onk-back">← Startup Corner</a>
       </div>
       <div class="container onk-hero-grid">
         <div class="onk-hero-copy">
@@ -120,7 +122,7 @@ const steps = [
         <div>
           <p class="onk-label">The data underneath</p>
           <h2 class="onk-h2">Built on a breast atlas.</h2>
-          <p class="onk-text">The method grew out of <a href="/research">SCARLET</a>, my single-nucleus chromatin atlas of the human breast, assembled entirely from public cohorts and tested on a further cohort held out from the build. The preprint is coming soon. The first prototype was built on 60 public H3 K27M diffuse midline glioma cases.</p>
+          <p class="onk-text">The method grew out of <a href="/research/">SCARLET</a>, my single-nucleus chromatin atlas of the human breast, assembled entirely from public cohorts and tested on a further cohort held out from the build. The preprint is coming soon. The first prototype was built on 60 public H3 K27M diffuse midline glioma cases.</p>
         </div>
         <div class="onk-stats">
           <div class="onk-stat"><span class="onk-stat-n">511,503</span><span class="onk-stat-l">Nuclei in the atlas</span></div>
@@ -149,7 +151,22 @@ const steps = [
       </div>
     </section>
   </div>
-</BaseLayout>
+</Site>
+
+<!-- The venture pages keep their own brand look. These few rules stand in for the old
+     site's shared styles that they were written against. -->
+<style is:global>
+  .ohm, .onk { --container: 1240px; --gutter: clamp(1.25rem, 4vw, 3rem); --section-pad: clamp(72px, 11vh, 132px); --font-body: 'Plus Jakarta Sans', system-ui, sans-serif; --font-mono: 'JetBrains Mono', ui-monospace, monospace; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  :where(.ohm, .onk) :where(h1, h2, h3, h4, p, ul, ol, li, figure, blockquote) { margin: 0; padding: 0; }
+  :where(.ohm, .onk) :where(ul, ol) { list-style: none; }
+  :where(.ohm, .onk) :where(img, svg, video, canvas) { max-width: 100%; display: block; }
+  :where(.ohm, .onk) img { height: auto; }
+  :where(.ohm, .onk) a { color: inherit; text-decoration: none; }
+  :where(.ohm, .onk) svg { fill: initial; stroke: initial; stroke-width: initial; stroke-linecap: initial; stroke-linejoin: initial; }
+  :where(.ohm, .onk) .container { max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
+  :where(.ohm, .onk) section { padding-block: var(--section-pad); position: relative; }
+</style>
+
 
 <script>
   import { initDotMark, initAtlas } from '../../scripts/onkydra-motion';

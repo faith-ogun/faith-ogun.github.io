@@ -1,16 +1,17 @@
 ---
-// Shared shell for the redesign prototype pages (/v2/...): header, footer, type and colour.
+// The site's shell: header, footer, type and colour, shared by every page.
 import { cvUrl, logoUrl } from '../data/site';
-interface Props { title: string; description: string; current: string }
-const { title, description, current } = Astro.props;
-// Pages already redesigned point at their prototype; the rest still open the live pages.
+interface Props { title: string; description: string; current: string; image?: string }
+const { title, description, current, image = logoUrl } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(image, Astro.site).href;
 const nav = [
-  { name: 'Home', href: '/v2/' },
-  { name: 'Research', href: '/v2/research/' },
-  { name: 'Projects', href: '/v2/projects/' },
-  { name: 'News', href: '/v2/news/' },
-  { name: 'Blog', href: '/v2/blog/' },
-  { name: 'Startup Corner', href: '/v2/startup/' },
+  { name: 'Home', href: '/' },
+  { name: 'Research', href: '/research/' },
+  { name: 'Projects', href: '/projects/' },
+  { name: 'News', href: '/news/' },
+  { name: 'Blog', href: '/blog/' },
+  { name: 'Startup Corner', href: '/startup/' },
 ];
 ---
 <!doctype html>
@@ -18,10 +19,16 @@ const nav = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="robots" content="noindex" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="icon" href={logoUrl} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/png" href={logoUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -30,7 +37,7 @@ const nav = [
   <body>
     <a class="skip" href="#contents">Skip to contents</a>
     <header class="top" data-top>
-      <a class="top-logo" href="/v2/" aria-label="Faith Ogundimu, home"><img src={logoUrl} alt="" width="48" height="48" /></a>
+      <a class="top-logo" href="/" aria-label="Faith Ogundimu, home"><img src={logoUrl} alt="" width="48" height="48" /></a>
       <nav aria-label="Primary">
         {nav.map((n) => (<a href={n.href} aria-current={n.name === current ? 'page' : undefined}>{n.name}</a>))}
       </nav>

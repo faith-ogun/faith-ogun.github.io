@@ -1,22 +1,22 @@
 ---
-// Prototype of the redesigned Startup Corner landing page. Lives on the `redesign` branch only.
+// The Startup Corner landing page.
 // The words about each venture are the current page's, unchanged.
-import V2 from '../../../layouts/V2.astro';
+import Site from '../../layouts/Site.astro';
 
 const ventures = [
   {
-    key: 'ohmlet', href: '/v2/startup/ohmlet/', name: 'Ohmlet', img: '/assets/ohmlet/hero.webp', alt: 'The Ohmlet mascot building circuits on a breadboard',
+    key: 'ohmlet', href: '/startup/ohmlet/', name: 'Ohmlet', img: '/assets/ohmlet/hero.webp', alt: 'The Ohmlet mascot building circuits on a breadboard',
     tagline: 'A live tutor for your Arduino® kit.',
     tags: ['Consumer', 'EdTech', 'Voice + Vision', 'iOS + Web'], status: 'On the App Store',
   },
   {
-    key: 'onkydra', href: '/v2/startup/onkydra/', name: 'Onkydra', img: '/assets/onkydra/mark-white.png', alt: 'The Onkydra mark',
+    key: 'onkydra', href: '/startup/onkydra/', name: 'Onkydra', img: '/assets/onkydra/mark-white.png', alt: 'The Onkydra mark',
     tagline: 'Cell-type-resolved maps of regulatory DNA, built from public single-cell data.',
     tags: ['Regulatory genomics', 'Single-cell', 'Open data'], status: 'In development',
   },
 ];
 ---
-<V2 title="Startup Corner · Faith Ogundimu" description="Two ventures I'm building: Ohmlet, a live tutor for Arduino kits on the App Store and the web, and Onkydra, cell-type-resolved maps of regulatory DNA built from public single-cell data." current="Startup Corner">
+<Site title="Startup Corner · Faith Ogundimu" description="Two ventures I'm building: Ohmlet, a live tutor for Arduino kits on the App Store and the web, and Onkydra, cell-type-resolved maps of regulatory DNA built from public single-cell data." current="Startup Corner">
   <section class="su-hero">
     <div>
       <p class="r-kicker">Startup Corner</p>
@@ -42,7 +42,7 @@ const ventures = [
       </a>
     ))}
   </section>
-</V2>
+</Site>
 
 <style is:global>
   .r-kicker { font-size: 1.1875rem; font-weight: 600; color: var(--blue); margin-bottom: 1.2rem; }

@@ -1,518 +1,176 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Engraving from '../components/Engraving.astro';
-import Icon from '../components/Icon.astro';
-import Tear from '../components/Tear.astro';
-import HoverVideo from '../components/HoverVideo.astro';
-import { cvUrl } from '../data/site';
+// The Home page.
+import { getCollection } from 'astro:content';
+import { newsByDate } from '../data/news';
+import Site from '../layouts/Site.astro';
+import { themes, elbow } from '../data/themes';
 
-// Checked 11 Dec 2026. Funding is the CV's four grants: GOI €136,000, RCSI top-up
-// €10,000, Breakthrough €3,000, France Excellence €1,850 (= €150,850).
-// Hackathon winnings, cash and credits: NCypher $30,000 credits, RegulonForge
-// $10,000 Gemini credits, Unravel $5,000 cash, Relay $2,000 cash + $500 credits
-// (= $47,500, shown rounded up as $50k+).
-// Wins: NCypher, Unravel, RegulonForge, Relay, TestBuddy (2nd, BGN).
-const stats = [
-  { value: '2nd', label: 'Salutatorian', tone: 'indigo' },
-  { value: '€150k+', label: 'Research funding<br>won', tone: 'coral' },
-  { value: '$50k+', label: 'Won in<br>hackathons', tone: 'indigo' },
-  { value: '5×', label: 'Hackathon<br>winner', tone: 'indigo' },
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const latestPost = posts[0];
+const latestNews = newsByDate[0];
+
+const researchImgs = ['/assets/news/scarlet-atlas.jpg', '/assets/news/vibe-2026-poster.jpg'];
+const newsPick = newsByDate.find((n) => !researchImgs.includes(n.img)) ?? newsByDate[0];
+
+const index = [
+  { name: 'Research', href: '/research/', tone: 'blue', what: 'Papers on the regulatory genome in cancer', latest: 'SCARLET, a chromatin atlas of the human breast. Preprint coming soon.', img: '/assets/news/vibe-2026-poster.jpg', pos: '0% 0%' },
+  { name: 'Projects', href: '/projects/', tone: 'red', what: 'AI tools for medicine, built at hackathons', latest: 'NCypher took first place in Built with Claude: Life Sciences.', img: '/assets/news/ncypher-winner.png', pos: '50% 50%' },
+  { name: 'Blog', href: '/blog/', tone: 'teal', what: 'Journal club reads and build notes', latest: latestPost?.data.title ?? '', img: latestPost?.data.heroPoster ?? '/assets/blog/puncture/puncture-stop-poster.jpg', pos: '50% 50%' },
+  { name: 'News', href: '/news/', tone: 'gold', what: 'A dated record of what happened', latest: newsPick?.title ?? '', img: newsPick?.img ?? '', pos: '50% 40%' },
+  { name: 'Startup Corner', href: '/startup/', tone: 'blue', what: 'Two ventures: Ohmlet and Onkydra', latest: 'Ohmlet is on the App Store.', img: '/assets/ohmlet/hero.webp', pos: '50% 60%' },
 ];
 
-const projects = [
-  { img: 'scarlet-cube.jpg', video: 'scarlet-cube.mp4', name: 'SCARLET', cap: 'Breast chromatin atlas · 511,503 nuclei', href: '/research' },
-  { img: 'review-cube.jpg', video: 'review-cube.mp4', name: 'Non-coding Cancer Genome', cap: 'Review · npj Genomic Medicine', href: '/research' },
-  { img: 'brand-cube.jpg', video: 'brand-cube.mp4', name: 'BRAND', cap: 'cfDNA methylation · lung cancer', href: '/research' },
-];
+const aboutLede = "I work on the part of the genome that doesn't make protein, and the mutations in it that drive breast cancer.";
 
-const collection = [
-  { icon: 'research', n: '01', href: '/research', title: 'Research', blurb: 'Non-coding drivers, deep learning, 3D regulatory maps.' },
-  { icon: 'projects', n: '02', href: '/projects', title: 'Projects', blurb: 'Award-winning AI for medicine, end to end.' },
-  { icon: 'journal', n: '03', href: '/blog', title: 'Journal Club', blurb: 'Deep reads of the literature, plus notes from the workbench.' },
-  { icon: 'startup', n: '04', href: '/startup', title: 'Startup Corner', blurb: 'Building in public, from the bench outward.' },
+const record = [
+  { k: 'Now', icon: 'pin', fig: 'Year 2 of my PhD', v: 'Genomic Oncology Research Group, RCSI, Dublin. Fellow at Unaite, Paris.' },
+  { k: 'Funding', icon: 'coin', fig: '€150,000+', count: 150000, pre: '€', post: '+', v: 'In research funding, as a Government of Ireland Postgraduate Scholar.' },
+  { k: 'Built', icon: 'cup', fig: '5 hackathon wins', count: 5, pre: '', post: ' hackathon wins', v: 'More than $50,000 in prizes, and one app on the App Store.' },
+  { k: 'Before', icon: 'cap', fig: 'First Class Honours', v: 'B.Sc. Genetics and Cell Biology, Dublin City University. Second in the cohort.' },
 ];
-
-const themes = [
-  { icon: 'genome', title: 'Non-Coding Driver Mutations', desc: 'Investigating the 98% non-coding genome to find regulatory mutations that drive breast cancer progression, using >5,000 whole genomes from TCGA and ICGC.' },
-  { icon: 'network', title: 'Deep Learning for Genomics', desc: 'Developing CNNs, GNNs, MLPs and Hidden Markov Models to predict chromatin accessibility and prioritise candidate driver mutations from multi-omics data.' },
-  { icon: 'map3d', title: '3D Regulatory Mapping', desc: 'Building breast tissue-specific regulatory maps by integrating single-cell ATAC-seq, spatial transcriptomics and ENCODE regulatory elements.' },
-  { icon: 'robotics', title: 'Surgical Robotics & Embedded AI', desc: 'Bringing machine learning into the operating theatre: Arduino and ESP32 prototyping, and robot-assisted endomicroscopy at the Hamlyn Centre at Imperial, keeping a probe in focus so a surgeon can read cells at the tumour margin.' },
-];
-
-// Auto-populated from the shared News data: the featured item + the next two
-// most recent. Update src/data/news.ts and this strip follows automatically.
-import { recentDispatches } from '../data/news';
-const news = recentDispatches;
 ---
-<BaseLayout>
-  <!-- ===================== HERO ===================== -->
-  <section class="hero">
-    <img class="hero-img hero-img-right" src="/assets/illus/hero-right.png" alt="Collage of a cell, robotic micromanipulation and DNA read by machines" />
-    <img class="hero-img hero-img-left" src="/assets/illus/hero-left.png" alt="Collage of a chromosome, a cell and molecular structures" />
-    <div class="container">
-      <div class="hero-copy">
-        <p class="eyebrow">Government of Ireland Postgraduate Scholar · RCSI</p>
-        <h1 class="hero-title display">Decoding the <span class="nc squiggle">non&#8209;coding</span><span class="dot">.</span></h1>
-        <p class="hero-tag">Making the 98% of the genome we usually ignore finally legible.</p>
-        <div class="hero-cta">
-          <a href="#premise" class="btn btn-indigo">
-            Take a look
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
-          </a>
+<Site title="Faith Ogundimu · Decoding the non-coding" description="Faith Ogundimu is a PhD researcher in cancer genomics at RCSI, Dublin. She looks for mutations in non-coding DNA that can drive breast cancer." current="Home">
+  <section class="fold" data-fold aria-label="Folded chromatin, with an enhancer, a promoter and one changed base">
+    <div class="fold-sticky">
+      <div class="fold-clip">
+      <div class="fold-obj" data-obj>
+        <div class="fold-tilt" data-tilt>
+          <img src="/assets/home/chromatin.webp" alt="" width="1254" height="1254" draggable="false" />
+          <div class="fold-gl" data-gl></div>
         </div>
       </div>
-    </div>
-
-    <a href="#premise" class="scroll-cue" aria-label="Scroll down">
-      <span>Scroll</span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
-    </a>
-  </section>
-
-  <!-- ===================== PREMISE (continuous white) ===================== -->
-  <section id="premise" class="premise">
-    <img class="premise-img" src="/assets/illus/the-premise-right-v2.jpg" alt="Collage of a chromosome, microscope, robotic arm and lab glassware" />
-    <img class="premise-img-left" src="/assets/illus/the-premise-left.png" alt="Chromatin beads-on-a-string structure trailing in" />
-    <div class="container premise-grid">
-      <div class="premise-copy reveal">
-        <p class="eyebrow">The premise</p>
-        <h2 class="premise-title display">Reading the genome's <span class="nc squiggle">dark matter</span>.</h2>
-        <p class="premise-text">Most of the genome doesn't code for proteins. I'm convinced that's exactly where the most interesting answers in cancer are hiding.</p>
-        <p class="premise-text">So I build the tools to read it: deep learning, epigenomics and large-scale multi-omics, turned on the 98% we usually skip.</p>
-        <a href="/research" class="btn btn-indigo">
-          Explore the research
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
       </div>
-    </div>
-  </section>
+      <div class="fold-stage" data-stage-host data-stage="0">
+        <svg class="leaders" data-leaders aria-hidden="true" preserveAspectRatio="none">
+          <polyline data-l="enhancer" /><polyline data-l="mutation" /><polyline data-l="promoter" />
+          <circle data-d="enhancer" r="6" /><circle data-d="mutation" r="12" /><circle data-d="promoter" r="6" />
+        </svg>
+        <ul class="labels" aria-hidden="true">
+          <li data-label="enhancer" class="is-red"><strong>Enhancer</strong><span>A DNA switch</span></li>
+          <li data-label="mutation"><strong>Mutation</strong><span>One changed base</span></li>
+          <li data-label="promoter" class="is-teal"><strong>Promoter</strong><span>Where a cell starts reading a gene</span></li>
+        </ul>
 
-  <div class="band-spacer" aria-hidden="true"></div>
-
-  <!-- ===================== ABOUT ===================== -->
-  <section id="about" class="about bg-paper-2">
-    <div class="container about-grid">
-      <figure class="about-photo reveal-left">
-        <img src="/assets/faith-about-1.jpg" alt="Faith Ogundimu" loading="lazy" />
-      </figure>
-      <div class="about-body reveal">
-        <p class="eyebrow">About me</p>
-        <h2 class="section-title">Building the bridge between <span class="nc squiggle">code</span> and <span class="tcoral">cure</span>.</h2>
-        <p class="about-text">I'm a second-year PhD researcher at <strong>RCSI University of Medicine and Health Sciences</strong> in Dublin, in Professor Simon Furney's Genomic Oncology Research Group, looking for the non-coding mutations that drive breast cancer. My first-author paper, <strong>SCARLET</strong>, is a single-nucleus chromatin atlas of the human breast built from 511,503 nuclei, and its preprint is coming soon.</p>
-        <p class="about-text">To find which non-coding regions matter, and in which cells, I combine single-cell chromatin maps with 3D genome contact and <strong>machine learning</strong>. I built the atlas's contact layer as a visiting researcher at Institut Curie in Paris, and as a fellow in the inaugural Unaite cohort for AI in Biology I'm building a model of the tumour microenvironment from incomplete spatial data. I also build AI tools for medicine at hackathons: NCypher, a triage engine for non-coding cancer variants, took first place in Built with Claude: Life Sciences.</p>
-        <p class="about-text">I completed my B.Sc. in Genetics and Cell Biology at Dublin City University with <strong>First Class Honours</strong>, ranking 2nd in my cohort (Salutatorian) and earning a place on the Dean's Honours List.</p>
-
-        <div class="about-stats">
-          {stats.map((s) => (
-            <div class:list={['about-stat', s.tone]}>
-              <span class="stat-val display">{s.value}</span>
-              <span class="stat-label" set:html={s.label}></span>
-            </div>
-          ))}
-        </div>
-
-        <div class="about-actions">
-          <a href="mailto:faithogundimu25@rcsi.ie" class="btn btn-indigo">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="M22 6l-10 7L2 6"/></svg>
-            Get in touch
-          </a>
-          <a href={cvUrl} target="_blank" class="btn btn-ghost">View CV</a>
-          <div class="about-social">
-            <a href="https://github.com/faith-ogun" target="_blank" rel="noopener" aria-label="GitHub">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-            </a>
-            <a href="https://linkedin.com/in/faith-ogundimu" target="_blank" rel="noopener" aria-label="LinkedIn">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
-            </a>
+        <div class="captions">
+          <div class="cap c0">
+            <p class="role">PhD researcher in cancer genomics<span>RCSI, Dublin · Unaite, Paris</span></p>
+            <h1 aria-label="Faith Ogundimu"><span aria-hidden="true">Fa<i class="idot">ı</i>th<br />Ogundimu</span></h1>
+            <p class="lede">I look for mutations in non-coding DNA that can drive breast cancer.</p>
+          </div>
+          <div class="cap c1">
+            <h2>98% of DNA does not code for protein.</h2>
+            <p class="lede">It holds the switches. Inside the cell it folds, and the fold brings a switch into contact with the gene it controls.</p>
+          </div>
+          <div class="cap c2">
+            <h2>One changed base can turn a gene up or down.</h2>
+            <p class="lede">Which changes in non-coding DNA help drive breast cancer? Answering that is my PhD.</p>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- ===================== RESEARCH THEMES ===================== -->
-  <section class="themes">
-    <div class="container">
-      <div class="fn-head reveal" style="text-align:center">
-        <p class="eyebrow" style="justify-content:center">Research focus</p>
-        <h2 class="section-title">My research <span class="squiggle">themes</span>.</h2>
-      </div>
-      <div class="themes-grid">
-        {themes.map((t, i) => (
-          <div class="theme-card spec-card reveal" style={`transition-delay:${i * 0.07}s`}>
-            <span class="theme-icon"><Icon name={t.icon as any} /></span>
-            <h3 class="theme-title">{t.title}</h3>
-            <p class="theme-desc">{t.desc}</p>
-            {t.status && <span class="theme-status">{t.status}</span>}
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <Tear fill="var(--night)" bg="#ffffff" />
-
-  <!-- ===================== FEATURED + PROJECTS (dark) ===================== -->
-  <section class="showcase bg-night has-illos">
-    <Engraving name="moth" class="illo float" style="--rot:-10deg; top:6%; left:4%; width:110px; opacity:0.16;" />
-
-    <div class="container show-featured">
-      <div class="show-copy reveal-left">
-        <p class="eyebrow light">Featured</p>
-        <h2 class="show-title display">NCypher</h2>
-        <p class="show-tag">1st place · Built with Claude: Life Sciences (Researcher track)</p>
-        <p class="show-desc">
-          An honest triage engine for non-coding cancer variants. For any variant it returns a
-          regulatory-activity <em>score</em>, the <em>mechanism</em> it breaks (which motif, which
-          base) and a calibrated <em>confidence</em> flag, delivered as an MCP tool for Claude.
-          Beachhead: H3 K27M diffuse midline glioma.
+        <p class="hints">
+          <span class="hint-follow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7" /></svg>Follow the mutation</span>
+          <span class="hint-drag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.466 7.5C15.643 4.237 13.952 2 12 2 9.239 2 7 6.477 7 12s2.239 10 5 10c.342 0 .677-.069 1-.2" /><path d="m15.194 13.707 3.814 1.86-1.86 3.814" /><path d="M19 15.57c-1.804.885-4.274 1.43-7 1.43-5.523 0-10-2.239-10-5s4.477-5 10-5c4.838 0 8.873 1.718 9.8 4" /></svg>Drag to turn</span>
+          <span class="hint-note"><em>Illustration</em>Folded chromatin</span>
         </p>
-        <a href="/projects" class="btn btn-paper">See the project</a>
-      </div>
-      <div class="show-video reveal-scale">
-        <div class="video-frame">
-          <iframe
-            src="https://www.youtube.com/embed/0EQfVwYXFG8"
-            title="NCypher demo"
-            loading="lazy"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen
-          ></iframe>
-        </div>
-      </div>
-    </div>
-
-    <div class="container show-projects">
-      <div class="show-projects-head reveal">
-        <h3 class="sp-title display">Research &amp; <span class="tindigo-light">publications</span></h3>
-      </div>
-      <div class="roundel-row">
-        {projects.map((p, i) => (
-          <a href={p.href} class="roundel-card reveal-scale" style={`transition-delay:${i * 0.1}s`} data-hover-card>
-            <div class="roundel"><HoverVideo src={`/assets/${p.video}`} poster={`/assets/${p.img}`} alt={`Animated summary: ${p.name}`} ratio="1/1" rounded="50%" /></div>
-            <span class="roundel-name">{p.name}</span>
-            <span class="roundel-cap">{p.cap}</span>
-          </a>
-        ))}
-      </div>
-      <div class="show-more">
-        <a href="/research" class="btn btn-ghost light">See research</a>
       </div>
     </div>
   </section>
 
-  <Tear fill="var(--night)" flip={true} bg="var(--paper-2)" />
-
-  <!-- ===================== THE COLLECTION (gateway) ===================== -->
-  <section class="collection has-illos bg-paper-2">
-    <Engraving name="flask" class="illo float slow" style="--rot:7deg; top:10%; left:5%; width:82px;" />
-    <Engraving name="chip" class="illo indigo float" style="--rot:-6deg; bottom:12%; right:5%; width:82px;" />
-    <div class="container">
-      <div class="fn-head reveal">
-        <p class="eyebrow">The collection</p>
-        <h2 class="section-title">Where to <span class="squiggle">next</span>.</h2>
-      </div>
-      <div class="coll-grid">
-        {collection.map((c, i) => (
-          <a href={c.href} class="coll-card spec-card reveal" style={`transition-delay:${i * 0.06}s`}>
-            <span class="coll-icon"><Icon name={c.icon as any} /></span>
-            <span class="coll-n">{c.n}</span>
-            <span class="coll-title">{c.title}</span>
-            <span class="coll-blurb">{c.blurb}</span>
-            <span class="coll-go">Explore <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================== RECENT DISPATCHES (flush image left + list right) ===================== -->
-  <section class="dispatch">
-    <img class="dispatch-img" src="/assets/illus/news-left-flush.jpg" alt="Collage of a chromosome, regulatory tracks and a circuit board" />
-    <div class="container dispatch-grid">
-      <div aria-hidden="true"></div>
-      <div class="dispatch-body">
-        <div class="dispatch-head reveal">
-          <p class="eyebrow">Latest</p>
-          <h2 class="section-title">Recent <span class="squiggle">dispatches</span>.</h2>
-        </div>
-        <div class="news-list">
-          {news.map((n, i) => (
-            <div class="news-card spec-card reveal" style={`transition-delay:${i * 0.07}s`}>
-              <span class="news-date">{n.display}</span>
-              <span class="news-title">{n.title}</span>
-              <span class="news-venue">{n.venue}</span>
+  <section class="sec themes" id="contents" aria-labelledby="h-themes">
+    <header class="sec-head" data-reveal><span class="sec-no">1</span><h2 id="h-themes">Research themes</h2></header>
+    <div class="themes-grid" data-reveal>
+      <div class="themes-fig" aria-hidden="true">
+        {themes.map((t, i) => (
+          <figure class:list={['t-fig', { 'is-on': i === 0 }]} data-theme-fig>
+            <div class="t-canvas">
+              <img src={t.img} alt="" width="1200" height="1200" loading="lazy" />
+              <svg viewBox="0 0 1200 1200">
+                {t.pts.map((pt, j) => (<polyline points={elbow(pt)} pathLength="1" style={`--d:${0.2 + j * 0.14}s`} />))}
+                {t.pts.map(([, px, py]) => (<circle cx={px} cy={py} r="17" />))}
+              </svg>
+              {t.pts.map(([label, , , lx, ly, side], j) => (
+                <span class={`pt pt-${side}`} style={`${side === 'r' ? `left:${lx / 12}%` : `right:${100 - lx / 12}%`};top:${ly / 12}%;--d:${0.55 + j * 0.14}s`}>{label}</span>
+              ))}
             </div>
+          </figure>
+        ))}
+      </div>
+      <div class="themes-side">
+        <p class="themes-intro">Four areas of work. The first three are my PhD. The fourth is where I take machine learning into surgery.</p>
+        <ol class="themes-list">
+          {themes.map((t, i) => (
+            <li class:list={{ 'is-on': i === 0 }} data-theme>
+              <h3><button type="button" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`theme-${i}`}><span class="t-no">{i + 1}</span>{t.title}</button></h3>
+              <div class="t-body" id={`theme-${i}`}><div><p>{t.desc}</p></div></div>
+            </li>
           ))}
-        </div>
-        <a href="/news" class="btn btn-ghost news-more">See all news</a>
+        </ol>
+        <a class="btn" href="/research/">See the research<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" /></svg></a>
       </div>
     </div>
   </section>
 
-  <!-- ===================== CALLOUT (image bg + contact + map) ===================== -->
-  <section class="callout">
-    <img class="callout-bg" src="/assets/illus/bottom-cta-image.jpg" alt="" aria-hidden="true" />
-    <div class="container callout-inner reveal">
-      <p class="eyebrow center on-indigo">Let's talk</p>
-      <h2 class="callout-title display">Let's decode something<span class="tcoral">.</span></h2>
-      <p class="callout-text">Collaborations, questions, or just curious about the non-coding genome? My inbox is open.</p>
-      <div class="callout-buttons">
-        <a href="mailto:faithogundimu25@rcsi.ie" class="btn btn-accent">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="M22 6l-10 7L2 6"/></svg>
-          Get in touch
-        </a>
-        <a href={cvUrl} target="_blank" class="btn btn-outline-light">View CV</a>
-      </div>
-
-      <div class="contact-panel">
-        <div class="contact-info">
-          <div class="ci-row"><span class="ci-label">Research group</span><span class="ci-value">Genomic Oncology Research Group</span></div>
-          <div class="ci-row"><span class="ci-label">Supervisor</span><span class="ci-value">Prof. Simon J. Furney</span></div>
-          <div class="ci-row"><span class="ci-label">Institution</span><span class="ci-value">RCSI University of Medicine and Health Sciences, Dublin</span></div>
-          <div class="ci-row"><span class="ci-label">Email</span><span class="ci-value"><a href="mailto:faithogundimu25@rcsi.ie" class="ulink-light">faithogundimu25@rcsi.ie</a></span></div>
-        </div>
-        <div class="contact-map">
-          <iframe
-            title="RCSI location"
-            src="https://www.google.com/maps?q=RCSI%20University%20of%20Medicine%20and%20Health%20Sciences%2C%20123%20St%20Stephen's%20Green%2C%20Dublin&output=embed"
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"
-          ></iframe>
-        </div>
+  <section class="sec contents" aria-labelledby="h-here">
+    <header class="sec-head" data-reveal><span class="sec-no">2</span><h2 id="h-here">What's here</h2></header>
+    <div class="contents-grid" data-reveal>
+      <ul class="index">
+        {index.map((r, i) => (
+          <li>
+            <a href={r.href} class:list={[`tone-${r.tone}`, { 'is-on': i === 0 }]} data-ix={i}>
+              <span class="ix-name"><i class="grain" aria-hidden="true"></i>{r.name}</span>
+              <span class="ix-what">{r.what}</span>
+              <span class="ix-latest">{r.latest}</span>
+              <svg class="ix-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="ix-view" aria-hidden="true">
+        {index.map((r, i) => (
+          <a href={r.href} tabindex="-1" class:list={['ix-slide', { 'is-on': i === 0 }]} data-ix-slide>
+            <img src={r.img} alt="" loading="lazy" style={`object-position:${r.pos}`} />
+            <span class="ix-glass"><em>{r.name === 'Projects' ? 'Featured in Projects' : `Latest in ${r.name}`}</em><strong>{r.latest}</strong></span>
+          </a>
+        ))}
       </div>
     </div>
   </section>
-</BaseLayout>
 
-<style>
-  /* ---------------- HERO ---------------- */
-  .hero { position: relative; background: #fff; min-height: clamp(680px, 94vh, 940px); display: flex; align-items: center; overflow: visible; }
-  .hero-img-right { overflow: hidden; }
-  .hero-img { position: absolute; z-index: 1; pointer-events: none; height: auto; }
-  /* fade the inner (on-canvas) edges to transparent so the art dissolves into white
-     instead of ending on a hard rectangular cut */
-  /* dominant right image: full height, flush to the right edge, bleeds left into white */
-  .hero-img-right {
-    top: 0; right: 0; height: 100%; width: 66%; object-fit: cover; object-position: right center;
-    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 40%);
-    mask-image: linear-gradient(to right, transparent 0, #000 40%);
-  }
-  .hero-img-left {
-    bottom: -15%; left: 0; width: 48%;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%), linear-gradient(to left, transparent 0, #000 20%);
-    -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(to bottom, transparent 0, #000 22%), linear-gradient(to left, transparent 0, #000 20%);
-    mask-composite: intersect;
-  }
-  .hero-copy { position: absolute; z-index: 2; left: clamp(2rem, 13vw, 12rem); top: 50%; transform: translateY(-50%); max-width: 38rem; text-align: left; }
-  .hero-cta { justify-content: flex-start; }
-  .hero-title { font-size: clamp(2.8rem, 7vw, 5rem); font-weight: 700; color: var(--ink); margin: 1.3rem 0 1.1rem; max-width: 15ch; text-wrap: balance; line-height: 1.02; }
-  .hero-title .nc { color: var(--blue-primary); font-style: italic; }
-  .hero-title .dot { color: var(--accent); }
-  .hero-tag { font-family: var(--font-display); font-style: italic; font-size: clamp(1.15rem, 2.2vw, 1.5rem); color: var(--ink-2); margin: 0 0 1.9rem; max-width: 30ch; }
-  .hero-cta { display: flex; gap: 0.9rem; flex-wrap: wrap; }
-  .hero-copy > * { opacity: 0; transform: translateY(24px); animation: rise 0.8s var(--ease) forwards; }
-  .hero-copy .eyebrow { animation-delay: 0.05s; }
-  .hero-copy .hero-title { animation-delay: 0.18s; }
-  .hero-copy .hero-tag { animation-delay: 0.34s; }
-  .hero-copy .hero-cta { animation-delay: 0.5s; }
-  @keyframes rise { to { opacity: 1; transform: none; } }
-  .hero-specimen figcaption em { font-family: var(--font-display); text-transform: none; font-size: 0.92rem; color: var(--ink-2); letter-spacing: 0; }
-
-  .scroll-cue { position: absolute; bottom: 1.25rem; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0.35rem; color: var(--ink-3); z-index: 2; }
-  .scroll-cue span { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; }
-  .scroll-cue svg { width: 18px; height: 18px; animation: bounce 2s infinite; }
-  .scroll-cue:hover { color: var(--accent); }
-  @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
-
-  /* ---------------- PREMISE (white, two-column, continuous) ---------------- */
-  .premise { position: relative; background: #fff; overflow: hidden; display: flex; align-items: flex-start; min-height: 100vh; padding-block: clamp(9rem, 17vh, 15rem) clamp(3rem, 7vh, 6rem); }
-  .band-spacer { height: clamp(5rem, 11vh, 9rem); background: #fff; }
-  .premise-img {
-    position: absolute; right: 0; bottom: 0; width: auto; height: min(84vh, 820px); z-index: 1; pointer-events: none;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 36%);
-    mask-image: linear-gradient(to bottom, transparent 0, #000 36%);
-  }
-  .premise-img-left {
-    position: absolute; left: 0; bottom: 20%; width: 44%; height: auto; z-index: 1; pointer-events: none;
-    -webkit-mask-image: linear-gradient(to left, transparent 0, #000 22%), linear-gradient(to bottom, transparent 0, #000 20%, #000 80%, transparent 100%);
-    -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(to left, transparent 0, #000 22%), linear-gradient(to bottom, transparent 0, #000 20%, #000 80%, transparent 100%);
-    mask-composite: intersect;
-  }
-  /* .premise is a flex row, so this needs min-width:0 or it refuses to shrink
-     below its min-content width and the section's overflow:hidden clips the copy. */
-  .premise-grid { position: relative; z-index: 2; width: 100%; min-width: 0; }
-  .premise-copy { max-width: 38rem; margin-inline: auto; margin-top: clamp(2rem, 6vh, 5rem); text-align: center; }
-  .premise-text { margin-inline: auto; }
-  .premise-title { font-size: clamp(2rem, 4.6vw, 3.2rem); color: var(--ink); margin: 1rem 0 1.3rem; text-wrap: balance; line-height: 1.08; }
-  .premise-title .nc { color: var(--blue-primary); font-style: italic; }
-  .premise-text { font-size: 1.05rem; color: var(--ink-2); line-height: 1.75; margin-bottom: 1.1rem; width: 42ch; max-width: 100%; text-wrap: pretty; }
-  .premise-copy .btn { margin-top: 0.8rem; }
-
-  /* ---------------- SECTION HEAD (shared) ---------------- */
-  .fn-head { margin-bottom: 2.6rem; }
-  .fn-head .section-title { margin-top: 0.7rem; }
-
-  /* ---------------- ABOUT ---------------- */
-  .about { position: relative; }
-  .about-grid { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
-  .about-photo { margin: 0; border-radius: 14px; overflow: hidden; box-shadow: 0 24px 50px rgba(27,27,42,0.16); aspect-ratio: 4/5; }
-  .about-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ease); }
-  .about-photo:hover img { transform: scale(1.03); }
-  .about-body .section-title { margin: 0.9rem 0 1.4rem; }
-  .about-text { font-size: 1.02rem; color: var(--ink-2); line-height: 1.78; margin-bottom: 1rem; max-width: 54ch; }
-  .about-text strong { color: var(--ink); font-weight: 600; }
-  .about-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.9rem; margin: 2rem 0; }
-  .about-stat { display: flex; flex-direction: column; gap: 0.4rem; padding: 1.1rem 1.2rem; background: var(--paper); border: 1.5px solid var(--hairline-strong); border-radius: 14px; transition: border-color 0.35s var(--ease), transform 0.35s var(--ease), box-shadow 0.35s var(--ease); }
-  .about-stat:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 14px 30px rgba(27,27,42,0.1); }
-  .stat-val { font-size: clamp(1.5rem, 3.2vw, 2.1rem); font-weight: 700; line-height: 1; color: var(--blue-primary); }
-  .about-stat.coral .stat-val { color: var(--accent); }
-  .stat-label { font-family: var(--font-mono); font-size: 0.6rem; line-height: 1.5; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
-  .about-actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-  .about-social { display: flex; gap: 0.6rem; }
-  .about-social a { width: 44px; height: 44px; display: grid; place-items: center; border: 1.5px solid var(--hairline-strong); border-radius: 50%; color: var(--ink-2); transition: all 0.3s var(--ease); }
-  .about-social a:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
-
-  /* ---------------- RESEARCH THEMES ---------------- */
-  .themes-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.4rem; margin-top: 2.8rem; }
-  .theme-card { display: flex; flex-direction: column; align-items: flex-start; gap: 0.7rem; }
-  .theme-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: var(--blue-pale); color: var(--blue-primary); }
-  .theme-icon :global(svg) { width: 24px; height: 24px; }
-  .theme-card:hover .theme-icon { background: var(--blue-primary); color: #fff; }
-  .theme-title { font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; color: var(--ink); line-height: 1.25; }
-  .theme-desc { font-size: 0.92rem; color: var(--ink-2); line-height: 1.6; }
-  .theme-status { margin-top: auto; font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 0.35rem 0.75rem; }
-
-  /* ---------------- SHOWCASE (dark) ---------------- */
-  .showcase { padding-block: clamp(4rem, 8vh, 7rem); }
-  .show-featured { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
-  .show-title { font-size: clamp(2.4rem, 6vw, 3.8rem); font-weight: 700; color: var(--paper); margin: 0.9rem 0 0.5rem; }
-  .show-tag { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--blue-light); margin-bottom: 1.3rem; }
-  .show-desc { color: rgba(245,239,227,0.78); font-size: 1.02rem; line-height: 1.75; margin-bottom: 1.6rem; max-width: 46ch; }
-  .show-desc em { color: var(--blue-light); font-style: italic; }
-  .video-frame { position: relative; aspect-ratio: 16/9; border: 2px solid var(--blue-primary); border-radius: 16px; overflow: hidden; background: #000; box-shadow: 0 24px 50px rgba(0,0,0,0.4); }
-  .video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .video-cap { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(245,239,227,0.6); margin-top: 0.8rem; }
-  .btn-ghost.light { color: var(--paper); border-color: rgba(245,239,227,0.5); }
-  .btn-ghost.light:hover { background: var(--paper); color: var(--ink); }
-
-  .show-projects { margin-top: clamp(3rem, 7vh, 5.5rem); }
-  .show-projects-head { text-align: center; margin-bottom: 2.6rem; }
-  .sp-title { font-size: clamp(1.8rem, 4vw, 2.6rem); color: var(--paper); }
-  .sp-title .tindigo-light { color: var(--blue-light); font-style: italic; }
-  .roundel-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.5rem, 4vw, 3rem); }
-  .roundel-card { display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--paper); }
-  .roundel-card .roundel { width: 100%; color: rgba(245,239,227,0.4); }
-  .roundel-card:hover .roundel { color: var(--blue-light); }
-  .roundel-name { font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; margin-top: 1.1rem; transition: color 0.3s var(--ease); }
-  .roundel-card:hover .roundel-name { color: var(--blue-light); }
-  .roundel-cap { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(245,239,227,0.55); margin-top: 0.35rem; }
-  .show-more { text-align: center; margin-top: 3rem; }
-
-  /* ---------------- COLLECTION (3 + 2 centered) ---------------- */
-  .coll-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.4rem; margin-top: 2.6rem; }
-  .coll-card { display: flex; flex-direction: column; align-items: flex-start; gap: 0.45rem; position: relative; }
-  .coll-icon { width: 46px; height: 46px; color: var(--ink); margin-bottom: 0.4rem; }
-  .coll-icon :global(svg) { width: 100%; height: 100%; }
-  .coll-card:hover .coll-icon { color: var(--blue-primary); }
-  .coll-n { position: absolute; top: 1.1rem; right: 1.3rem; font-family: var(--font-display); font-size: 1.2rem; color: var(--paper-3); }
-  .coll-title { font-family: var(--font-display); font-size: 1.45rem; font-weight: 600; color: var(--ink); transition: color 0.3s var(--ease); }
-  .coll-card:hover .coll-title { color: var(--blue-primary); }
-  .coll-blurb { font-size: 0.9rem; color: var(--ink-2); line-height: 1.55; }
-  .coll-go { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue-primary); display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.3rem; }
-  .coll-go svg { width: 14px; height: 14px; transition: transform 0.3s var(--ease); }
-  .coll-card:hover .coll-go svg { transform: translateX(4px); }
-
-  /* ---------------- DISPATCHES (flush image left + list right) ---------------- */
-  .dispatch { position: relative; background: #fff; overflow: hidden; }
-  .dispatch-grid { display: grid; grid-template-columns: 36% 1fr; gap: clamp(1.5rem, 4vw, 3rem); align-items: center; }
-  .dispatch-img {
-    position: absolute; left: 0; bottom: 0; height: auto; width: 42%; z-index: 1; pointer-events: none;
-    -webkit-mask-image: linear-gradient(to right, #000 70%, transparent 100%), linear-gradient(to top, #000 88%, transparent 100%);
-    -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(to right, #000 70%, transparent 100%), linear-gradient(to top, #000 88%, transparent 100%);
-    mask-composite: intersect;
-  }
-  .dispatch-grid > div[aria-hidden] { z-index: 0; }
-  .dispatch-body { position: relative; z-index: 2; }
-
-  /* Specimen cabinet */
-  .cabinet-sub { margin-top: 0.8rem; color: var(--ink-2); }
-  .cabinet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.5rem, 4vw, 2.6rem); margin-top: 2.8rem; }
-  .plate-card { text-align: center; margin: 0; }
-  .plate { padding: 12px; background: var(--paper); border: 1.5px solid var(--ink); border-radius: 6px; box-shadow: 0 16px 36px rgba(27,27,42,0.14); transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease); }
-  .plate img { width: 100%; aspect-ratio: 4/5; object-fit: contain; background: var(--paper); display: block; border-radius: 2px; }
-  .plate-card:nth-child(odd) .plate { transform: rotate(-1.4deg); }
-  .plate-card:nth-child(even) .plate { transform: rotate(1.4deg); }
-  .plate-card:hover .plate { transform: translateY(-6px) rotate(0); box-shadow: 0 26px 50px rgba(27,27,42,0.2); }
-  .plate-card figcaption { display: flex; flex-direction: column; margin-top: 1rem; }
-  .plate-name { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; color: var(--ink); }
-  .plate-latin { font-family: var(--font-display); font-style: italic; font-size: 0.85rem; color: var(--ink-3); }
-  .dispatch-head { margin-bottom: 1.8rem; }
-  .dispatch-head .section-title { margin-top: 0.6rem; }
-  .news-list { display: flex; flex-direction: column; gap: 1rem; }
-  .news-card { display: flex; flex-direction: column; gap: 0.4rem; }
-  .news-date { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
-  .news-title { font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; color: var(--ink); line-height: 1.3; }
-  .news-venue { font-size: 0.92rem; color: var(--ink-2); line-height: 1.5; }
-  .news-more { margin-top: 1.6rem; }
-
-  /* ---------------- CALLOUT (image bg + contact + map) ---------------- */
-  .callout { position: relative; background: var(--night); color: #fff; text-align: center; overflow: hidden; padding-block: clamp(4.5rem, 9vh, 8rem); }
-  .callout-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; z-index: 0; }
-  /* gentle dark veil so centred text stays legible over the artwork */
-  .callout::after { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(ellipse at center, rgba(13,16,46,0.55) 0%, rgba(13,16,46,0.15) 55%, transparent 100%); }
-  .callout-inner { display: flex; flex-direction: column; align-items: center; gap: 1.1rem; position: relative; z-index: 2; }
-  .eyebrow.on-indigo { color: rgba(255,255,255,0.85); }
-  .eyebrow.on-indigo::before { background: rgba(255,255,255,0.85); }
-  .callout-title { font-size: clamp(2.2rem, 5.5vw, 3.4rem); font-weight: 700; color: #fff; }
-  .callout-text { color: rgba(255,255,255,0.85); max-width: 48ch; font-size: 1.05rem; }
-  .callout-buttons { display: flex; gap: 0.9rem; flex-wrap: wrap; justify-content: center; margin-top: 0.5rem; }
-  .btn-outline-light { background: transparent; color: #fff; border-color: rgba(255,255,255,0.6); }
-  .btn-outline-light:hover { background: #fff; color: var(--blue-primary); }
-
-  /* contact panel: details + map, on a translucent dark card over the artwork */
-  .contact-panel {
-    margin-top: 2.6rem; width: 100%; max-width: 920px; display: grid; grid-template-columns: 1fr 1fr;
-    gap: 0; border-radius: 16px; overflow: hidden; text-align: left;
-    background: rgba(15, 17, 40, 0.66); backdrop-filter: blur(8px);
-    border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 30px 60px rgba(0,0,0,0.4);
-  }
-  .contact-info { padding: 1.8rem 2rem; display: flex; flex-direction: column; gap: 1.1rem; }
-  .ci-row { display: flex; flex-direction: column; gap: 0.2rem; }
-  .ci-label { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--blue-light); }
-  .ci-value { font-size: 0.98rem; color: rgba(255,255,255,0.92); line-height: 1.4; }
-  .ulink-light { color: #fff; border-bottom: 1px solid var(--accent); }
-  .ulink-light:hover { color: var(--accent); }
-  .contact-map { min-height: 260px; }
-  .contact-map iframe { width: 100%; height: 100%; border: 0; display: block; filter: grayscale(0.2) contrast(1.05); }
-
-  @media (max-width: 760px) {
-    .contact-panel { grid-template-columns: 1fr; }
-    .contact-map { min-height: 220px; }
-  }
-
-  /* ---------------- RESPONSIVE ---------------- */
-  @media (max-width: 960px) {
-    .hero { min-height: auto; padding-block: 7rem 3rem; }
-    .hero-copy { position: static; transform: none; left: auto; top: auto; max-width: 100%; }
-    .hero-img-right { width: 90%; opacity: 0.16; }
-    .hero-img-left { display: none; }
-    .premise-img { width: 72%; opacity: 0.12; }
-    .premise-img-left { display: none; }
-    .premise-copy { max-width: 100%; }
-    .show-featured { grid-template-columns: 1fr; }
-    .roundel-row { grid-template-columns: 1fr; max-width: 320px; margin-inline: auto; gap: 2.5rem; }
-    .dispatch-grid { grid-template-columns: 1fr; }
-    .dispatch-img { width: 72%; opacity: 0.14; }
-    .themes-grid { grid-template-columns: 1fr; }
-    .about-grid { grid-template-columns: 1fr; }
-    .coll-grid { grid-template-columns: repeat(2, 1fr); }
-    .about-photo { max-width: 360px; margin-inline: auto; }
-    .about-stats { grid-template-columns: repeat(2, 1fr); }
-    .scroll-cue { display: none; }
-    .illo { display: none; }
-  }
-</style>
+  <section class="sec about" id="about" aria-labelledby="h-about">
+    <header class="sec-head" data-reveal><span class="sec-no">3</span><h2 id="h-about">About me</h2></header>
+    <div class="about-grid">
+      <figure class="portrait" data-reveal>
+        <img src="/assets/faith-about-1.jpg" alt="Faith Ogundimu in graduation robes" loading="lazy" />
+      </figure>
+      <div class="about-body">
+        <p class="about-lede" data-fill aria-label={aboutLede}>{aboutLede.split(' ').map((w) => (<span class="w" aria-hidden="true">{w}{' '}</span>))}</p>
+        <div class="about-text" data-reveal>
+          <p>I'm in Professor Simon Furney's Genomic Oncology Research Group at RCSI in Dublin. I combine single-cell chromatin maps, 3D genome contact and machine learning to find which non-coding regions matter, and in which cells. My first-author paper, SCARLET, is a chromatin atlas of the human breast built from 511,503 nuclei, with a contact layer I built at Institut Curie in Paris.</p>
+          <p>I also build AI tools for medicine at hackathons. As a fellow in Unaite's first cohort for AI in Biology, I'm building a model of the tumour microenvironment from incomplete spatial data.</p>
+        </div>
+      </div>
+      <ul class="record">
+        {record.map((r, i) => (
+          <li class="rec" data-reveal style={`--rd:${i * 0.07}s`}>
+            <span class="rec-ic" aria-hidden="true">
+              {r.icon === 'pin' && (<svg viewBox="0 0 48 48"><ellipse class="a-ring" cx="24" cy="41" rx="9" ry="3" /><g class="a-pin"><path d="M24 40S12 29.5 12 20a12 12 0 0 1 24 0c0 9.5-12 20-12 20z" /><circle cx="24" cy="20" r="4.5" /></g></svg>)}
+              {r.icon === 'coin' && (<svg viewBox="0 0 48 48"><g class="a-coin"><circle cx="24" cy="24" r="17" /><path d="M30.5 17.5a9 9 0 1 0 0 13M14.5 22h10.5M14.5 26.5h9" /></g></svg>)}
+              {r.icon === 'cup' && (<svg viewBox="0 0 48 48"><g class="a-cup"><path d="M15 9h18v10a9 9 0 0 1-18 0z" /><path d="M15 12H9.5a5.5 5.5 0 0 0 5.8 7M33 12h5.5a5.5 5.5 0 0 1-5.8 7M24 28v7M17 40h14M19.5 35h9" /></g><path class="a-spark" d="M40 3v6M37 6h6" /></svg>)}
+              {r.icon === 'cap' && (<svg viewBox="0 0 48 48"><path d="M3 19 24 9l21 10-21 10z" /><path d="M12 23.5V32c0 2.8 5.4 5.5 12 5.5S36 34.8 36 32v-8.5" /><g class="a-tassel"><path d="M45 19v11" /><circle cx="45" cy="32.5" r="2" /></g></svg>)}
+            </span>
+            <span class="rec-k">{r.k}</span>
+            <strong class="rec-fig" data-count={r.count} data-pre={r.pre} data-post={r.post}>{r.fig}</strong>
+            <span class="rec-v">{r.v}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <script>
+    import { initFold } from '../scripts/fold';
+    const el = document.querySelector<HTMLElement>('[data-fold]');
+    if (el) initFold(el);
+  </script>
+</Site>

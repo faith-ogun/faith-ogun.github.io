@@ -11,4 +11,8 @@ export default defineConfig({
   build: {
     format: 'directory',
   },
+  // About is now a section of the Home page; the old address still works.
+  redirects: {
+    '/about': '/#about',
+  },
 });

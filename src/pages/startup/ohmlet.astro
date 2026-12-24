@@ -1,5 +1,5 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import Site from '../../layouts/Site.astro';
 
 // Facts, links and brand agreed with Ohmlet on 12 Dec 2026. Rules: no user, download or
 // revenue numbers; no Android or Mac claims; nothing "for kids" (Ohmlet is 16+); no claim
@@ -33,15 +33,17 @@ const posts = [
   { kind: 'Debugging', title: 'Check an AI-designed circuit before you power it', href: 'https://ohmlet.org/blog/check-an-ai-circuit-before-you-power-it' },
 ];
 ---
-<BaseLayout
+<Site
   title="Ohmlet · Startup Corner · Faith Ogundimu"
   description="Ohmlet is a live tutor for Arduino kits: point your camera at your breadboard and it talks you through the build. On the App Store for iPhone and iPad, and on the web. Founded, designed and built by Faith Ogundimu."
+  current="Startup Corner"
 >
+  <link slot="head" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <div class="ohm">
     <!-- hero -->
     <section class="ohm-hero">
       <div class="container">
-        <a href="/startup" class="ohm-back">← Startup Corner</a>
+        <a href="/startup/" class="ohm-back">← Startup Corner</a>
       </div>
       <div class="container ohm-hero-grid">
         <div class="ohm-hero-copy">
@@ -113,7 +115,22 @@ const posts = [
       </div>
     </section>
   </div>
-</BaseLayout>
+</Site>
+
+<!-- The venture pages keep their own brand look. These few rules stand in for the old
+     site's shared styles that they were written against. -->
+<style is:global>
+  .ohm, .onk { --container: 1240px; --gutter: clamp(1.25rem, 4vw, 3rem); --section-pad: clamp(72px, 11vh, 132px); --font-body: 'Plus Jakarta Sans', system-ui, sans-serif; --font-mono: 'JetBrains Mono', ui-monospace, monospace; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  :where(.ohm, .onk) :where(h1, h2, h3, h4, p, ul, ol, li, figure, blockquote) { margin: 0; padding: 0; }
+  :where(.ohm, .onk) :where(ul, ol) { list-style: none; }
+  :where(.ohm, .onk) :where(img, svg, video, canvas) { max-width: 100%; display: block; }
+  :where(.ohm, .onk) img { height: auto; }
+  :where(.ohm, .onk) a { color: inherit; text-decoration: none; }
+  :where(.ohm, .onk) svg { fill: initial; stroke: initial; stroke-width: initial; stroke-linecap: initial; stroke-linejoin: initial; }
+  :where(.ohm, .onk) .container { max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
+  :where(.ohm, .onk) section { padding-block: var(--section-pad); position: relative; }
+</style>
+
 
 <style>
   /* ===================================================================
