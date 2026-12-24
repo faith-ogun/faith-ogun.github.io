@@ -15,7 +15,7 @@ const researchImgs = ['/assets/news/scarlet-atlas.jpg', '/assets/news/vibe-2026-
 const newsPick = newsByDate.find((n) => !researchImgs.includes(n.img)) ?? newsByDate[0];
 
 const index = [
-  { name: 'Research', href: '/research/', tone: 'blue', what: 'Papers on the regulatory genome in cancer', latest: 'SCARLET, a chromatin atlas of the human breast. Preprint coming soon.', img: '/assets/news/vibe-2026-poster.jpg', pos: '0% 0%' },
+  { name: 'Research', href: '/research/', tone: 'blue', what: 'Papers on the regulatory genome in cancer', latest: 'SCARLET, a chromatin atlas of the human breast. Submitted to Genome Medicine.', img: '/assets/news/vibe-2026-poster.jpg', pos: '0% 0%' },
   { name: 'Projects', href: '/projects/', tone: 'red', what: 'AI tools for medicine, built at hackathons', latest: 'NCypher took first place in Built with Claude: Life Sciences.', img: '/assets/news/ncypher-winner.png', pos: '50% 50%' },
   { name: 'Blog', href: '/blog/', tone: 'teal', what: 'Journal club reads and build notes', latest: latestPost?.data.title ?? '', img: latestPost?.data.heroPoster ?? '/assets/blog/puncture/puncture-stop-poster.jpg', pos: '50% 50%' },
   { name: 'News', href: '/news/', tone: 'gold', what: 'A dated record of what happened', latest: newsPick?.title ?? '', img: newsPick?.img ?? '', pos: '50% 40%' },

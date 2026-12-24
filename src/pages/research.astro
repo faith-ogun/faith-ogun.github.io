@@ -22,13 +22,13 @@ const methods = [
 type Chip = { t: string; tone?: 'gold' };
 type Paper = { year: string; img: string; video?: string; title: string; authors: string; venue: string; chips: Chip[]; links: { href: string; label: string }[] };
 
-// Only work that has been submitted, or whose preprint is about to appear, goes here.
+// Only work that has been submitted goes here.
 const scarlet: Paper = {
   year: '2026', img: '/assets/scarlet-teaser.jpg', video: '/assets/scarlet-teaser.mp4',
   title: 'A single-nucleus chromatin atlas of the human breast reveals enrichment of inherited breast cancer risk in tumour-associated luminal regulatory elements',
   authors: 'Faith Ogundimu, Laurène Syx, Nicolas Servant, Sinéad Toomey, Simon J. Furney',
   venue: 'First-author paper, with Institut Curie',
-  chips: [{ t: 'bioRxiv preprint coming soon' }],
+  chips: [{ t: 'Submitted to Genome Medicine' }],
   links: [
     { href: 'https://github.com/faith-ogun/scarlet', label: 'Code' },
     { href: 'https://doi.org/10.5281/zenodo.24333975', label: 'Data' },
