@@ -10,7 +10,7 @@ export const MpraGrammar: React.FC = () => {
     <Bg>
       <Reveal from={0}>
         <Label>MPRA · sequence → activity</Label>
-        <div style={{ fontFamily: FONT_DISPLAY, fontSize: 38, color: C.white, marginTop: 8 }}>
+        <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1.08, fontSize: 38, color: C.white, marginTop: 8 }}>
           Millions of fragments, each scored for <span style={{ color: C.coral }}>promoter activity</span>
         </div>
       </Reveal>

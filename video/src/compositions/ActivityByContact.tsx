@@ -26,7 +26,7 @@ export const ActivityByContact: React.FC = () => {
     <Bg>
       <Reveal from={0}>
         <Label>Activity-by-Contact · enhancer → gene</Label>
-        <div style={{ fontFamily: FONT_DISPLAY, fontSize: 38, color: C.white, marginTop: 8 }}>
+        <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1.08, fontSize: 38, color: C.white, marginTop: 8 }}>
           Contact breaks the tie: <span style={{ color: C.coral }}>activity × contact</span>
         </div>
       </Reveal>

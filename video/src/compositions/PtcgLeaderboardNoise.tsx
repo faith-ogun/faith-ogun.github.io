@@ -56,7 +56,7 @@ export const PtcgLeaderboardNoise: React.FC = () => {
     <Bg>
       <Reveal from={0}>
         <Label>What the scoreboard actually measures</Label>
-        <div style={{ fontFamily: FONT_DISPLAY, fontSize: 34, color: C.white, marginTop: 6 }}>
+        <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1.08, fontSize: 34, color: C.white, marginTop: 6 }}>
           Every row is the <span style={{ color: C.coral }}>same agent</span>
         </div>
       </Reveal>

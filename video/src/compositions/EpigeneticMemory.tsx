@@ -34,7 +34,7 @@ export const EpigeneticMemory: React.FC = () => {
     <Bg>
       <Reveal from={0}>
         <Label>Epigenetic memory · colitis</Label>
-        <div style={{ fontFamily: FONT_DISPLAY, fontSize: 36, color: C.white, marginTop: 8 }}>
+        <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1.08, fontSize: 36, color: C.white, marginTop: 8 }}>
           The transcriptome <span style={{ color: C.indigo }}>forgets</span>, the epigenome <span style={{ color: C.coral }}>remembers</span>
         </div>
       </Reveal>

@@ -38,7 +38,7 @@ export const Yost3DGenome: React.FC = () => {
     <Bg>
       <Reveal from={0}>
         <Label>Yost et al. 2025 · Hi-C in primary tumours</Label>
-        <div style={{ fontFamily: FONT_DISPLAY, fontSize: 38, color: C.white, marginTop: 8 }}>
+        <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1.08, fontSize: 38, color: C.white, marginTop: 8 }}>
           The genome folds: <span style={{ color: C.coral }}>contact maps</span> of real cancers
         </div>
       </Reveal>

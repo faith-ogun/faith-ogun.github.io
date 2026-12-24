@@ -37,7 +37,7 @@ export const LncrnaDrivers: React.FC = () => {
     <Bg>
       <Reveal from={0}>
         <Label>Johnson lab 2026 · 12,631 tumour genomes</Label>
-        <div style={{ fontFamily: FONT_DISPLAY, fontSize: 36, color: C.white, marginTop: 8 }}>
+        <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1.08, fontSize: 36, color: C.white, marginTop: 8 }}>
           Recurrence at the <span style={{ color: C.coral }}>same position</span> = selection
         </div>
       </Reveal>

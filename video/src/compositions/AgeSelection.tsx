@@ -26,7 +26,7 @@ export const AgeSelection: React.FC = () => {
     <Bg>
       <Reveal from={0}>
         <Label>Selection vs causation · patient age</Label>
-        <div style={{ fontFamily: FONT_DISPLAY, fontSize: 38, color: C.white, marginTop: 8 }}>
+        <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1.08, fontSize: 38, color: C.white, marginTop: 8 }}>
           Same enrichment, different <span style={{ color: C.coral }}>age signature</span>
         </div>
       </Reveal>

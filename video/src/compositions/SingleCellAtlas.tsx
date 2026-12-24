@@ -17,7 +17,7 @@ export const SingleCellAtlas: React.FC = () => {
     <Bg>
       <Reveal from={0}>
         <Label>Single-cell atlas · scRNA-seq</Label>
-        <div style={{ fontFamily: FONT_DISPLAY, fontSize: 40, color: C.white, marginTop: 8 }}>
+        <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1.08, fontSize: 40, color: C.white, marginTop: 8 }}>
           800,000 cells → <span style={{ color: C.indigo }}>41 cell-type clusters</span>
         </div>
       </Reveal>

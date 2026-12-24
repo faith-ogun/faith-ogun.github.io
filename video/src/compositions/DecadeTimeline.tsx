@@ -21,7 +21,7 @@ export const DecadeTimeline: React.FC = () => {
     <Bg>
       <Reveal from={0}>
         <Label>A decade in the non-coding genome</Label>
-        <div style={{ fontFamily: FONT_DISPLAY, fontSize: 40, color: C.white, marginTop: 8 }}>
+        <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1.08, fontSize: 40, color: C.white, marginTop: 8 }}>
           From <span style={{ color: C.indigo }}>hotspots</span> to <span style={{ color: C.coral }}>function</span> · 2015–2025
         </div>
       </Reveal>

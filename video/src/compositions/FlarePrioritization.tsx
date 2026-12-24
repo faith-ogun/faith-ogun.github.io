@@ -30,7 +30,7 @@ export const FlarePrioritization: React.FC = () => {
     <Bg>
       <Reveal from={0}>
         <Label>Marderstein &amp; Montgomery · ChromBPNet + phyloP</Label>
-        <div style={{ fontFamily: FONT_DISPLAY, fontSize: 34, color: C.white, marginTop: 8 }}>
+        <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1.08, fontSize: 34, color: C.white, marginTop: 8 }}>
           Big effect where <span style={{ color: C.coral }}>evolution</span> says it matters
         </div>
       </Reveal>

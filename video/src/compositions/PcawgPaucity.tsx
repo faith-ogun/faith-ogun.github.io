@@ -22,7 +22,7 @@ export const PcawgPaucity: React.FC = () => {
     <Bg>
       <Reveal from={0}>
         <Label>2020 · PCAWG · 2,658 genomes</Label>
-        <div style={{ fontFamily: FONT_DISPLAY, fontSize: 36, color: C.white, marginTop: 8 }}>
+        <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1.08, fontSize: 36, color: C.white, marginTop: 8 }}>
           Filter the artefacts, and <span style={{ color: C.coral }}>only TERT</span> remains
         </div>
       </Reveal>

@@ -1,11 +1,11 @@
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame, interpolate } from 'remotion';
-import { C, FONT_MONO } from './theme';
+import { C, FONT_MONO, FONT_SANS } from './theme';
 
 export const Bg: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <AbsoluteFill
     style={{
-      background: `radial-gradient(120% 120% at 50% 0%, ${C.navy2} 0%, ${C.navy} 60%)`,
+      background: C.navy,
       fontFamily: FONT_MONO,
       color: C.paper,
       padding: 64,
@@ -21,10 +21,10 @@ export const Label: React.FC<{ children: React.ReactNode; style?: React.CSSPrope
 }) => (
   <div
     style={{
-      fontFamily: FONT_MONO,
-      fontSize: 18,
-      letterSpacing: 3,
-      textTransform: 'uppercase',
+      fontFamily: FONT_SANS,
+      fontSize: 21,
+      fontWeight: 600,
+      letterSpacing: '-0.01em',
       color: C.indigo,
       ...style,
     }}

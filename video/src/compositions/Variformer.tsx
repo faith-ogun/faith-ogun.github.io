@@ -17,7 +17,7 @@ export const Variformer: React.FC = () => {
     <Bg>
       <Reveal from={0}>
         <Label>Drusinsky et al. 2026 · Variformer</Label>
-        <div style={{ fontFamily: FONT_DISPLAY, fontSize: 36, color: C.white, marginTop: 8 }}>
+        <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1.08, fontSize: 36, color: C.white, marginTop: 8 }}>
           Fine-tune Enformer on <span style={{ color: C.coral }}>personal genomes</span>
         </div>
       </Reveal>

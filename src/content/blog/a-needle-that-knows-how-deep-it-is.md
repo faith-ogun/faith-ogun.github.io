@@ -1,5 +1,5 @@
 ---
-title: "The skin never gave, so the needle learned to count"
+title: "A needle that knows how deep it is"
 description: "My QNX Global Hackathon entry, built on my desk in a week with a starter kit and a hobby servo. QNX 8.0 finds silicone skin by touch and stops a syringe needle 5.00 mm past it, whatever its AI does. Fifteen of fifteen runs on the real rig landed on that depth at three skin heights, after the plan I started with failed on its first real push."
 date: 2026-12-13
 category: workbench

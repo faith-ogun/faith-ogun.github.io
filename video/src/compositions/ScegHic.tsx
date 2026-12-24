@@ -25,7 +25,7 @@ export const ScegHic: React.FC = () => {
     <Bg>
       <Reveal from={0}>
         <Label>Liang et al. 2026 · SCEG-HiC</Label>
-        <div style={{ fontFamily: FONT_DISPLAY, fontSize: 38, color: C.white, marginTop: 8 }}>
+        <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1.08, fontSize: 38, color: C.white, marginTop: 8 }}>
           Single-cell signal <span style={{ color: C.coral }}>+ a Hi-C prior</span> = the link
         </div>
       </Reveal>

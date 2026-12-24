@@ -47,7 +47,7 @@ const Node: React.FC<{
   sub?: string;
   fill?: string;
   children?: React.ReactNode;
-}> = ({ x, y, w, h, p, col, title, sub, fill = 'rgba(255,255,255,0.03)', children }) => (
+}> = ({ x, y, w, h, p, col, title, sub, fill = 'rgba(11,16,27,0.03)', children }) => (
   <g opacity={p} transform={`translate(${x},${y}) scale(${0.96 + 0.04 * p})`}>
     <rect x={0} y={0} width={w} height={h} rx={10} fill={fill} stroke={col} strokeWidth={2} />
     <text x={w / 2} y={22} fill={col} fontFamily={FONT_MONO} fontSize={13} fontWeight={700} textAnchor="middle">
@@ -111,7 +111,7 @@ export const PtcgArchitecture: React.FC = () => {
     <Bg>
       <Reveal from={0}>
         <Label>Pokémon TCG AI Battle Challenge · the agent</Label>
-        <div style={{ fontFamily: FONT_DISPLAY, fontSize: 34, color: C.white, marginTop: 6 }}>
+        <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1.08, fontSize: 34, color: C.white, marginTop: 6 }}>
           A cheap policy, and search only where it&apos;s <span style={{ color: C.coral }}>close</span>
         </div>
       </Reveal>
@@ -146,7 +146,7 @@ export const PtcgArchitecture: React.FC = () => {
           </text>
         </Node>
 
-        <Node {...POL} p={tPol} col={C.teal} title="BASE POLICY" sub="no search at all" fill="rgba(57,176,160,0.07)">
+        <Node {...POL} p={tPol} col={C.teal} title="BASE POLICY" sub="no search at all" fill="rgba(0,116,138,0.07)">
           {['exact KO arithmetic', 'prize-trade terms', 'exposure differential', 'threat tables'].map((t, i) => (
             <text
               key={t}
@@ -223,7 +223,7 @@ export const PtcgArchitecture: React.FC = () => {
 
         {/* the tau gate */}
         <g opacity={tTau}>
-          <rect x={TAU.x} y={TAU.y} width={TAU.w} height={TAU.h} rx={10} fill="rgba(107,124,255,0.10)" stroke={C.indigo} strokeWidth={2} />
+          <rect x={TAU.x} y={TAU.y} width={TAU.w} height={TAU.h} rx={10} fill="rgba(19,61,226,0.07)" stroke={C.indigo} strokeWidth={2} />
           <text x={TAU.x + TAU.w / 2} y={TAU.y + 24} fill={C.indigo} fontFamily={FONT_MONO} fontSize={13} fontWeight={700} textAnchor="middle">
             GATE
           </text>
@@ -242,7 +242,7 @@ export const PtcgArchitecture: React.FC = () => {
         )}
 
         {/* action */}
-        <Node {...ACT} p={tAct} col={C.indigo} title="ACTION" sub="~2 overrides / game" fill="rgba(107,124,255,0.10)">
+        <Node {...ACT} p={tAct} col={C.indigo} title="ACTION" sub="~2 overrides / game" fill="rgba(19,61,226,0.07)">
           <text x={ACT.w / 2} y={50} fill={C.white} fontFamily={FONT_MONO} fontSize={11} textAnchor="middle" opacity={0.85}>
             index returned
           </text>

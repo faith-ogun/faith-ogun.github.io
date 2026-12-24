@@ -79,7 +79,7 @@ export const AlphaGenomeModalities: React.FC = () => {
     <Bg>
       <Reveal from={0}>
         <Label>AlphaGenome · sequence → function</Label>
-        <div style={{ fontFamily: FONT_DISPLAY, fontSize: 40, color: C.white, marginTop: 8 }}>
+        <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1.08, fontSize: 40, color: C.white, marginTop: 8 }}>
           One <span style={{ color: C.indigo }}>1&nbsp;Mb</span> window in, <span style={{ color: C.coral }}>11 modalities</span> out
         </div>
       </Reveal>
@@ -89,7 +89,7 @@ export const AlphaGenomeModalities: React.FC = () => {
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
           <div style={{
             position: 'relative', flex: 1, height: 46, borderRadius: 10, overflow: 'hidden',
-            border: `1px solid ${C.line}`, background: 'rgba(107,124,255,0.08)',
+            border: `1px solid ${C.line}`, background: 'rgba(19,61,226,0.06)',
           }}>
             <div style={{ position: 'absolute', whiteSpace: 'nowrap', top: 10, left: scroll, fontFamily: FONT_MONO, fontSize: 22, letterSpacing: 6, color: C.muted }}>
               {Array.from({ length: 200 }, (_, i) => bases[(i * 7) % 4]).join('')}

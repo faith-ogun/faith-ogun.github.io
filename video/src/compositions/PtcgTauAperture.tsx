@@ -54,7 +54,7 @@ export const PtcgTauAperture: React.FC = () => {
     <Bg>
       <Reveal from={0}>
         <Label>The same networks, measured twice</Label>
-        <div style={{ fontFamily: FONT_DISPLAY, fontSize: 34, color: C.white, marginTop: 6 }}>
+        <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1.08, fontSize: 34, color: C.white, marginTop: 6 }}>
           One number was hiding the <span style={{ color: C.coral }}>whole result</span>
         </div>
       </Reveal>

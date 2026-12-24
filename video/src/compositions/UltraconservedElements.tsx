@@ -23,7 +23,7 @@ export const UltraconservedElements: React.FC = () => {
     <Bg>
       <Reveal from={0}>
         <Label>Bayraktar et al. 2025 · ncUCEs</Label>
-        <div style={{ fontFamily: FONT_DISPLAY, fontSize: 34, color: C.white, marginTop: 8 }}>
+        <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1.08, fontSize: 34, color: C.white, marginTop: 8 }}>
           100% identical across mammals, <span style={{ color: C.coral }}>then mutated</span>
         </div>
       </Reveal>
