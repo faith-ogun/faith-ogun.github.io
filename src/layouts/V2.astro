@@ -10,7 +10,7 @@ const nav = [
   { name: 'Projects', href: '/v2/projects/' },
   { name: 'News', href: '/v2/news/' },
   { name: 'Blog', href: '/v2/blog/' },
-  { name: 'Startup Corner', href: '/startup' },
+  { name: 'Startup Corner', href: '/v2/startup/' },
 ];
 ---
 <!doctype html>
@@ -25,6 +25,7 @@ const nav = [
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <slot name="head" />
   </head>
   <body>
     <a class="skip" href="#contents">Skip to contents</a>
