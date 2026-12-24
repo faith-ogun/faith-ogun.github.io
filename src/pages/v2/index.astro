@@ -131,7 +131,7 @@ const record = [
         {index.map((r, i) => (
           <a href={r.href} tabindex="-1" class:list={['ix-slide', { 'is-on': i === 0 }]} data-ix-slide>
             <img src={r.img} alt="" loading="lazy" style={`object-position:${r.pos}`} />
-            <span class="ix-glass"><em>Latest in {r.name}</em><strong>{r.latest}</strong></span>
+            <span class="ix-glass"><em>{r.name === 'Projects' ? 'Featured in Projects' : `Latest in ${r.name}`}</em><strong>{r.latest}</strong></span>
           </a>
         ))}
       </div>
