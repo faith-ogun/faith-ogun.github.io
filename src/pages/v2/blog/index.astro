@@ -1,0 +1,165 @@
+---
+// Prototype of the redesigned Blog index. Lives on the `redesign` branch only.
+import { getCollection } from 'astro:content';
+import V2 from '../../../layouts/V2.astro';
+import HoverVideo from '../../../components/HoverVideo.astro';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const LABEL: Record<string, string> = { 'journal-club': 'Journal Club', workbench: 'Workbench' };
+// "Mini Journal Club · 3D genome" -> the kind as a chip, the topic beside it.
+const split = (d: { heroKicker?: string; category: string }) => {
+  const parts = (d.heroKicker ?? '').split('·').map((s) => s.trim()).filter(Boolean);
+  return { kind: parts[0] ?? LABEL[d.category], topic: parts.slice(1).join(' · ') };
+};
+// Each card shows its post's first explainer video, with a still made from it
+// (see _local/redesign/tools/blog_posters.py).
+const videoOf = (p: (typeof posts)[number]) => p.data.hero ?? (p.body ?? '').match(/<video[^>]*\ssrc="([^"]+)"/i)?.[1];
+const cards = posts.map((p) => ({ p, ...split(p.data), video: videoOf(p), poster: `/assets/blog/posters/${p.id}.webp` }));
+const [first, ...rest] = cards;
+const papers = posts.reduce((n, p) => n + p.data.papers.length, 0);
+const count = (c: string) => posts.filter((p) => p.data.category === c).length;
+const stats = [
+  { n: posts.length, text: 'posts' },
+  { n: papers, text: 'papers read closely' },
+  { n: posts.reduce((n, p) => n + ((p.body ?? '').match(/<video/g)?.length ?? 0), 0), text: 'animated explainers' },
+];
+---
+<V2 title="Blog · Faith Ogundimu" description="Journal Club and Workbench: critical reads of papers in non-coding cancer genomics and regulatory deep learning, and build notes on the agents and tools behind the research." current="Blog">
+  <section class="b-hero">
+    <div>
+      <p class="r-kicker">Blog</p>
+      <h1>Reading and building, <span>out loud.</span></h1>
+      <ul class="pj-stats">
+        {stats.map((s, i) => (
+          <li data-reveal style={`--rd:${0.15 + i * 0.08}s`}>
+            <strong data-count={s.n} data-pre="" data-post="">{s.n}</strong>
+            <span>{s.text}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="b-kinds" data-reveal>
+      <div>
+        <p><span class="chip"><i></i>Journal Club</span></p>
+        <p>Close, critical reads of the papers shaping non-coding cancer genomics, regulatory deep learning and 3D genome biology, each tied back to my PhD, with animated explainers for the hard parts.</p>
+      </div>
+      <div>
+        <p><span class="chip ink"><i></i>Workbench</span></p>
+        <p>The agents, harnesses and tools I build to make the research go faster, and what I learned building them.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="contents" aria-labelledby="h-latest">
+    <header class="sec-head" data-reveal><span class="sec-no">1</span><h2 id="h-latest">Latest post</h2></header>
+    <a class="b-feat" href={`/v2/blog/${first.p.id}/`} data-reveal data-hover-card>
+      {first.video
+        ? <HoverVideo src={first.video} poster={first.poster} alt="" ratio="16/9" rounded="24px" class="b-media" />
+        : <div class="b-media b-still"><img src={first.poster} alt="" /></div>}
+      <div class="b-feat-body">
+        <p class="b-meta"><span class:list={['chip', { ink: first.p.data.category === 'workbench' }]}><i></i>{first.kind}</span>{first.topic && <span class="b-topic">{first.topic}</span>}</p>
+        <h3>{first.p.data.title}</h3>
+        <p class="b-desc">{first.p.data.description}</p>
+        <p class="b-when">{fmt(first.p.data.date)}{first.p.data.readingTime && ` · ${first.p.data.readingTime}`}</p>
+        <span class="btn">Read the post<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" /></svg></span>
+      </div>
+    </a>
+  </section>
+
+  <section class="sec b-last" aria-labelledby="h-all">
+    <header class="sec-head" data-reveal><span class="sec-no">2</span><h2 id="h-all">All posts</h2></header>
+    <div class="n-filter" role="group" aria-label="Show one kind of post" data-reveal>
+      <button type="button" class="is-on" data-f="all" aria-pressed="true">All<b>{rest.length}</b></button>
+      <button type="button" data-f="journal-club" aria-pressed="false">Journal Club<b>{rest.filter((c) => c.p.data.category === 'journal-club').length}</b></button>
+      <button type="button" data-f="workbench" aria-pressed="false">Workbench<b>{rest.filter((c) => c.p.data.category === 'workbench').length}</b></button>
+    </div>
+    <div class="b-grid">
+      {rest.map((c, i) => (
+        <a class="b-card" href={`/v2/blog/${c.p.id}/`} data-g={c.p.data.category} data-reveal data-hover-card style={`--rd:${(i % 3) * 0.07}s`}>
+          {c.video
+            ? <HoverVideo src={c.video} poster={c.poster} alt="" ratio="16/9" rounded="20px" class="b-media" />
+            : <div class="b-media b-still"><img src={c.poster} alt="" loading="lazy" /></div>}
+          <p class="b-meta"><span class:list={['chip', { ink: c.p.data.category === 'workbench' }]}><i></i>{c.kind}</span>{c.topic && <span class="b-topic">{c.topic}</span>}</p>
+          <h3>{c.p.data.title}</h3>
+          <p class="b-desc">{c.p.data.description}</p>
+          <p class="b-when">{fmt(c.p.data.date)}{c.p.data.readingTime && ` · ${c.p.data.readingTime}`}{c.p.data.papers.length > 0 && ` · ${c.p.data.papers.length} paper${c.p.data.papers.length === 1 ? '' : 's'}`}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <script>
+    const buttons = [...document.querySelectorAll<HTMLButtonElement>('.n-filter button')];
+    const cards = [...document.querySelectorAll<HTMLElement>('.b-card')];
+    buttons.forEach((b) => b.addEventListener('click', () => {
+      const f = b.dataset.f ?? 'all';
+      buttons.forEach((x) => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', String(on)); });
+      cards.forEach((c) => { c.hidden = f !== 'all' && c.dataset.g !== f; if (!c.hidden) c.classList.add('is-in'); });
+    }));
+  </script>
+</V2>
+
+<style is:global>
+  .r-kicker { font-size: 1.1875rem; font-weight: 600; color: var(--blue); margin-bottom: 1.2rem; }
+  .b-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4.5rem); align-items: end; padding: clamp(7rem, 16vh, 9.5rem) var(--gutter) 0; }
+  .b-hero h1 { font-size: clamp(2.6rem, 5.6vw, 5.2rem); font-weight: 600; line-height: 0.98; letter-spacing: -0.045em; }
+  .b-hero h1 span { color: #8d94ad; }
+  .pj-stats { display: flex; flex-wrap: wrap; gap: 1.2rem clamp(1.2rem, 2.4vw, 2.6rem); margin-top: clamp(1.6rem, 4vh, 2.6rem); }
+  .pj-stats li { display: grid; gap: 0.3rem; align-content: start; padding-top: 0.8rem; border-top: 1px solid var(--rule); min-width: 8rem; }
+  .pj-stats strong { font-size: clamp(2rem, 3.4vw, 3.1rem); font-weight: 500; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+  .pj-stats span { font-size: 1.0625rem; color: var(--ink-2); }
+  .b-kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .b-kinds > div { display: grid; gap: 0.8rem; align-content: start; padding: 1.4rem 1.5rem 1.6rem; border-radius: 24px; background: var(--wash); }
+  .b-kinds p { font-size: 1.0625rem; line-height: 1.5; }
+
+  .chip { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.9375rem; font-weight: 600; color: var(--blue); background: var(--wash); padding: 0.28rem 0.75rem; border-radius: 999px; white-space: nowrap; }
+  .chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); }
+  .chip.ink { background: var(--ink); color: #fff; }
+  .chip.ink i { background: var(--gold); }
+  .b-kinds .chip:not(.ink) { background: #fff; }
+
+  .b-media { background: var(--ink); outline: 1.5px solid var(--rule); outline-offset: -1.5px; transition: transform 0.6s var(--ease); }
+  .b-media video, .b-still img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .b-still { aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; }
+  .b-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.8rem; }
+  .b-topic { font-size: 1rem; font-weight: 600; color: var(--ink-2); }
+  .b-desc { color: var(--ink-2); font-size: 1.0625rem; line-height: 1.5; }
+  .b-when { font-family: var(--mono); font-size: 0.9375rem; color: var(--ink-2); }
+
+  .b-feat { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; text-decoration: none; }
+  .b-feat-body { display: grid; gap: 0.9rem; justify-items: start; }
+  .b-feat h3 { font-size: clamp(2rem, 3.6vw, 3.2rem); font-weight: 600; line-height: 1.02; letter-spacing: -0.04em; margin: 0.1rem 0; text-wrap: balance; }
+  .b-feat .b-desc { font-size: 1.125rem; }
+  .b-feat:hover .btn { background: var(--blue); }
+  .b-feat:hover .btn svg { transform: translateX(4px); }
+  .b-feat:hover .b-media, .b-card:hover .b-media { transform: translateY(-6px); }
+
+  .n-filter { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: clamp(1.8rem, 5vh, 3rem); }
+  .n-filter button { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 0.55rem; cursor: pointer; font-size: 1.0625rem; font-weight: 600; padding: 0.55rem 1.05rem; border-radius: 999px; background: var(--wash); color: var(--ink); transition: background 0.25s, color 0.25s; }
+  .n-filter b { font-family: var(--mono); font-weight: 500; font-size: 0.9375rem; color: var(--blue); transition: color 0.25s; }
+  .n-filter button:hover { background: #dfe6ff; }
+  .n-filter button.is-on { background: var(--blue); color: #fff; }
+  .n-filter button.is-on b { color: var(--gold); }
+  .n-filter button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+
+  .b-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2.2rem, 5vh, 3.4rem) clamp(1.5rem, 2.6vw, 2.6rem); }
+  .b-card { display: grid; gap: 0.6rem; align-content: start; text-decoration: none; }
+  .b-card[hidden] { display: none; }
+  .b-card .b-media { margin-bottom: 0.6rem; }
+  .b-card h3 { font-size: clamp(1.4rem, 1.9vw, 1.75rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.03em; margin: 0.1rem 0 0; text-wrap: pretty; transition: color 0.25s; }
+  .b-card:hover h3 { color: var(--blue); }
+  .b-card .b-desc { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .b-last { padding-bottom: clamp(3rem, 9vh, 6.5rem); }
+
+  @media (max-width: 1100px) {
+    .b-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .b-feat, .b-hero { grid-template-columns: 1fr; align-items: start; }
+  }
+  @media (max-width: 640px) {
+    .b-grid, .b-kinds { grid-template-columns: 1fr; }
+    .pj-stats li { min-width: 0; flex: 1 1 6rem; }
+  }
+</style>
