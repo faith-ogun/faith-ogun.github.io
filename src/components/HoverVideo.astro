@@ -31,11 +31,38 @@ const { src, poster, alt = '', ratio = '16/9', rounded = '14px', class: cls = ''
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const hover = window.matchMedia('(hover: hover)');
 
+  /* If a video's request fails (a dropped connection, a damaged cached copy), the
+     browser gives up on that element until the page is reloaded. So a failed video
+     is loaded again, from a fresh address: twice while it is still wanted, a second
+     apart, and once more each time it is hovered afterwards. */
+  const wanted = new WeakSet<HTMLVideoElement>();
+  const retries = new WeakMap<HTMLVideoElement, number>();
+  const failed = (v: HTMLVideoElement) => !!v.error || v.networkState === HTMLMediaElement.NETWORK_NO_SOURCE;
+  const reload = (v: HTMLVideoElement) => {
+    const source = v.querySelector('source')!;
+    source.src = `${source.src.split('?')[0]}?r=${Date.now()}`;
+    v.load();
+  };
+
   const play = (v: HTMLVideoElement) => {
     if (reduce.matches) return;
+    wanted.add(v);
+    retries.set(v, 0);
+    if (failed(v)) reload(v);
     v.play().catch(() => {});
   };
+  const onError = (v: HTMLVideoElement) => {
+    const n = retries.get(v) ?? 0;
+    if (n >= 2) return;
+    retries.set(v, n + 1);
+    window.setTimeout(() => {
+      if (!wanted.has(v) || !failed(v)) return;
+      reload(v);
+      v.play().catch(() => {});
+    }, 1000);
+  };
   const stop = (v: HTMLVideoElement) => {
+    wanted.delete(v);
     v.pause();
     if (v.currentTime > 0) v.currentTime = 0;
   };
@@ -43,6 +70,9 @@ const { src, poster, alt = '', ratio = '16/9', rounded = '14px', class: cls = ''
   const videos = Array.from(document.querySelectorAll<HTMLVideoElement>('video[data-hover-video]'));
 
   for (const v of videos) {
+    // A failed <source> reports on itself, a failure part-way through on the video.
+    v.querySelector('source')?.addEventListener('error', () => onError(v));
+    v.addEventListener('error', () => onError(v));
     const card = v.closest<HTMLElement>('[data-hover-card]') ?? v.parentElement!;
     card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' || e.pointerType === 'pen') play(v); });
     card.addEventListener('pointerleave', () => { if (hover.matches) stop(v); });
