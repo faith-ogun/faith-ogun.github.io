@@ -203,6 +203,11 @@ const nav = [
   .t-body > div { overflow: hidden; }
   .t-body p { height: 8.2rem; padding: 0 0 0 3rem; max-width: 52ch; color: var(--ink-2); }
   .is-on .t-body { grid-template-rows: 1fr; }
+  .t-body p.has-more, .t-body p.t-more { height: auto; }
+  .t-body p.t-more { padding-top: 0.6rem; padding-bottom: 1.2rem; visibility: hidden; }
+  .is-on .t-body p.t-more { visibility: visible; }
+  .t-more a { color: var(--blue); font-weight: 600; text-underline-offset: 0.18em; }
+  .t-more a:hover { color: var(--ink); }
 
   /* what's here */
   .contents-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(1.5rem, 4vw, 4.5rem); align-items: center; }
@@ -305,6 +310,7 @@ const nav = [
     .ix-latest { display: block; grid-column: 1; font-size: 1.0625rem; padding-left: calc(clamp(2rem, 3.7vw, 3.3rem) * 0.26 + 0.9rem); }
     .index a.is-on { background: none; }
     .t-body p { height: auto; padding-bottom: 1.2rem; }
+    .t-body p.has-more { padding-bottom: 0; }
     .themes-fig { aspect-ratio: 1 / 0.8; max-width: 34rem; }
   }
   @media (max-width: 760px) {

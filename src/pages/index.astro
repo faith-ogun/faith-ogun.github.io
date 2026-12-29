@@ -103,7 +103,7 @@ const record = [
           {themes.map((t, i) => (
             <li class:list={{ 'is-on': i === 0 }} data-theme>
               <h3><button type="button" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`theme-${i}`}><span class="t-no">{i + 1}</span>{t.title}</button></h3>
-              <div class="t-body" id={`theme-${i}`}><div><p>{t.desc}</p></div></div>
+              <div class="t-body" id={`theme-${i}`}><div><p class:list={{ 'has-more': t.more }}>{t.desc}</p>{t.more && (<p class="t-more">{t.more.lead} <a href={t.more.href}>{t.more.label}</a></p>)}</div></div>
             </li>
           ))}
         </ol>

@@ -168,6 +168,7 @@ const why = 'Most common cancer-risk variants sit in the 98% we used to call jun
           </div>
           <h3><span class="t-no">{i + 1}</span>{t.title}</h3>
           <p>{t.desc}</p>
+          {t.more && (<p class="t-more">{t.more.lead} <a href={t.more.href}>{t.more.label}</a></p>)}
         </article>
       ))}
     </div>
@@ -261,6 +262,7 @@ const why = 'Most common cancer-risk variants sit in the 98% we used to call jun
   .th-card h3 { display: flex; align-items: center; gap: 0.9rem; font-size: clamp(1.4rem, 2.1vw, 1.9rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.03em; margin: 0 0 0.7rem; }
   .th-card h3 .t-no { background: var(--blue); border-color: var(--blue); color: #fff; }
   .th-card p { color: var(--ink-2); max-width: 54ch; }
+  .th-card .t-more { margin-top: 0.7rem; }
   .th-card polyline { stroke-dashoffset: 0; }
   .th-card circle, .th-card .pt { opacity: 1; }
   .js .th-card:not(.is-in) polyline { stroke-dashoffset: 1; }

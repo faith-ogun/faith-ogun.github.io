@@ -88,3 +88,5 @@ Measure from the event your sensor actually sees. I designed for a breakthrough 
 The other lesson is about who is allowed to stop the machine. One process owns every stop. The clever part, the AI, can only ask, and the kernel enforces that. When anything above the floor fails, the layer below it stops the needle on its own.
 
 You can try the rig in your browser on the [simulator](https://puncture-qnx.web.app/simulator/), read the code on [GitHub](https://github.com/faith-ogun/Puncture), and [watch the film](https://youtu.be/M592nwESWxA). The driver behind the fail-safe stop also became a codelab, *[A Fail-Safe Stop in a QNX Resource Manager](https://github.com/qnx/codelabs/pull/142)*.
+
+For the engineering behind it, with the requirements, the options I weighed and what each choice cost, read the [case study](/projects/puncture/).
