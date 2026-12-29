@@ -1,0 +1,533 @@
+---
+// Puncture: the systems engineering case study. The week and the full results are in the blog post;
+// this page is about the engineering: what the rig had to do, the choices, the failures and the proof.
+import Site from '../../layouts/Site.astro';
+import pushes from '../../data/puncture-pushes.json';
+
+const A = '/assets/puncture';
+
+const brief = [
+  { id: 'R1', t: 'Find the skin by itself.', d: 'Nobody tells it where the surface is.' },
+  { id: 'R2', t: 'Stop the moment the skin gives way,', d: 'as the tip breaks through.' },
+  { id: 'R3', t: 'Let an AI choose the speed.', d: 'Never let it decide when to stop.' },
+  { id: 'R4', t: 'If a part fails, stop or hold the needle.', d: 'The failed part cannot be the one that has to notice.' },
+];
+
+// The nine pushes of 11 December that read force through the skin, lined up at the touch.
+const W = 760, H = 430, L = 26, Rr = 16, T = 26, B = 58;
+const xMin = -2, xMax = 9;
+const X = (mm: number) => L + ((mm - xMin) / (xMax - xMin)) * (W - L - Rr);
+const Y = (v: number) => H - B - v * (H - T - B);
+const line = (ys: (number | null)[]) => {
+  let d = '';
+  ys.forEach((v, i) => {
+    const mm = pushes.x0 + i * pushes.dx;
+    if (v === null || mm < xMin) return;
+    d += `${d ? 'L' : 'M'}${X(mm).toFixed(1)} ${Y(v).toFixed(1)}`;
+  });
+  return d;
+};
+const runs = pushes.runs.map((r) => ({ n: r.n, d: line(r.y) }));
+const expected = `M${X(-2)} ${Y(0)} L${X(0)} ${Y(0)} C${X(1.6)} ${Y(0.1)} ${X(3)} ${Y(0.5)} ${X(4)} ${Y(0.96)} L${X(4.35)} ${Y(0.24)} C${X(5.4)} ${Y(0.2)} ${X(7)} ${Y(0.23)} ${X(9)} ${Y(0.26)}`;
+const ticks = [0, 2, 4, 6, 8];
+
+const ways = [
+  { t: 'Add a layer that does pop', good: 'Keeps the design I had already built.', bad: 'Film stretched tight enough to pop behaves even less like skin.' },
+  { t: 'Build something else on the rig', good: 'A person steers with a knob and the software refuses unsafe moves. No pop needed.', bad: 'New wiring and new code, with two days left.' },
+  { t: 'Measure from the touch', good: 'Uses the one signal that was clean every single time.', bad: 'New stop rules, a retrained AI, and a different story to tell.', on: true },
+];
+
+const parts = [
+  { n: 1, x: 15, y: 47, t: 'Hobby servo', d: 'cable-tied to a lab stand' },
+  { n: 2, x: 30, y: 32, t: 'The arm', d: 'a spare syringe barrel and masking tape' },
+  { n: 3, x: 50.5, y: 37, t: 'Needle', d: 'a 23G syringe needle' },
+  { n: 4, x: 52, y: 66, t: 'Skin', d: '3 mm silicone, tied over an embroidery hoop' },
+  { n: 5, x: 26, y: 78, t: 'Force sensor', d: 'under one foot of the hoop' },
+];
+const steps = [
+  { t: 'Feel', d: 'In the air the force sensor reads zero. The moment the reading jumps, that is the surface.' },
+  { t: 'Count', d: 'A program called the guard adds up every bit of travel from that moment.' },
+  { t: 'Ask', d: 'A small neural network reads the force and asks for a speed: quick in the air, slow near the target.' },
+  { t: 'Stop', d: 'At 5.00 mm the guard stops the needle. It also stops if the force climbs too fast, gets too high or disappears, or if no skin turns up.' },
+];
+
+const layers = [
+  { id: 'ai', t: 'AI', d: 'Asks for a speed' },
+  { id: 'guard', t: 'Guard', d: 'Decides every stop' },
+  { id: 'driver', t: 'Needle driver', d: 'The only way through to the motor' },
+  { id: 'board', t: 'Controller board', d: 'Runs the motor, with its own cut-out' },
+];
+const breaks = [
+  { id: 'ai', b: 'Crash the AI', catch: 'guard', h: 'The guard holds the needle still.', d: 'It waits until the AI has been restarted, then carries on. All three runs still ended at 5.00 mm.', n: '3 of 3 runs' },
+  { id: 'guard', b: 'Crash the guard', catch: 'driver', h: 'The needle driver stops the needle.', d: 'It sees that the one program allowed to give it orders has gone, stops the motor, and refuses to move until a fresh guard takes over.', n: '3 of 3 runs' },
+  { id: 'link', b: 'Cut off the laptop', catch: 'board', h: 'The controller board stops the motor itself.', d: 'If it hears nothing for 150 milliseconds it stops on its own. I froze the link once and killed it once.', n: '2 of 2 runs' },
+  { id: 'sensor', b: 'Unplug the force sensor', catch: 'guard', h: 'The guard stops the needle.', d: 'Pulled out mid-push, the signal vanishes and it stops. Pulled out before the start, no skin ever turns up, so it stops at the end of its reach.', n: '4 of 4 runs' },
+  { id: 'reach', b: 'Let the AI grab the needle', catch: 'driver', h: 'The operating system refuses.', d: 'The AI has no permission to open the needle driver, so its request never arrives.', n: '1 of 1 test' },
+];
+
+const choices = [
+  { q: 'A laptop or a Raspberry Pi?', did: 'I ran QNX, the real-time operating system, in an emulator on my laptop.',
+    alt: 'A Raspberry Pi 5 would have driven the motor directly and let me measure real timing.',
+    why: 'The laptop route could start the same day. A Pi would have cost money, and days I did not have.',
+    cost: 'Timing in an emulator describes the laptop, so I only report depths and counts.' },
+  { q: 'What do you do when messages arrive scrambled?', did: 'Every message now carries a check, and the current command is repeated every 20 milliseconds.',
+    alt: 'I tried a slower connection, which scrambled just as many. Reprogramming the board’s USB chip could have broken my only board.',
+    why: 'About one command in eight was arriving garbled. A check turns a wrong message into a missing one, and repeating it makes a missing one harmless.',
+    cost: 'The software works around a hardware fault. The next rig will use a board without that chip.' },
+  { q: 'What counts as losing the signal?', did: 'The guard waits until the needle is 2 mm past the touch before it judges a missing signal.',
+    alt: 'My first rule judged it from the moment of touch, and it cut short two of the first five runs.',
+    why: 'The skin settles under the tip for about the first millimetre, and the reading flickers to zero while it does.',
+    cost: 'A sensor that fails in those first 2 mm is noticed a little later.' },
+];
+
+const bench = [
+  { img: 'bench-light', alt: 'The first wiring: a controller board and breadboard with coloured jumper wires, a force sensor and a servo.', t: 'The light that stayed dark', d: 'One resistor was plugged in one row away from where it should have been.' },
+  { img: 'bench-screen', alt: 'A hand holding a small blue screen that reads: waiting for QNX.', t: 'The screen full of blocks', d: 'Two neighbouring wires were swapped, so the screen had power but no instructions.' },
+  { img: 'bench-motor', alt: 'The servo tied to the lab stand beside an empty embroidery hoop, with the force sensor taped underneath.', t: 'The motor that would not turn', d: 'All the software checks passed. The battery pack was faulty.' },
+  { img: 'bench-needle', alt: 'The needle standing in the silicone skin on the rig.', t: 'The needle left in the skin', d: 'A scrambled “go home” was missed after the last run. The guard now repeats it until the rig says it is home.' },
+];
+
+const verdict = [
+  { id: 'R1', ok: 'Met', t: 'Finds the skin by itself', d: 'It found the surface in all 15 counted runs, wherever I had raised the skin to: anywhere from 39.8 to 47.6 mm below its start.' },
+  { id: 'R2', ok: 'Met', t: 'Stops at a set depth', d: '15 of 15 runs stopped 5.00 mm past the touch, by the rig’s own measurement. A needle sent to one fixed position would have ended up 5, 7 and 12 mm deep.' },
+  { id: 'R3', ok: 'Met', t: 'AI sets the speed only', d: 'With the AI choosing the speed, it reached the same depth about a quarter sooner than at a fixed slow speed, in 5 runs of each. When a program with the AI’s permissions tried to open the needle driver, the operating system refused.' },
+  { id: 'R4', ok: 'One test left', t: 'Stops when a part fails', d: 'I crashed the AI and the guard, cut off the laptop and unplugged the sensor. All 12 runs ended with the needle stopped or held. A guard that freezes, instead of crashing, has only been tested in simulation.' },
+  { id: 'R5', ok: 'Not yet', t: 'Stops on something hard', d: '5 of 5 in simulation. On the real rig, the badge I pinned under the skin as “bone” simply rode down with it.' },
+];
+
+const links = [
+  { href: 'https://github.com/faith-ogun/Puncture', label: 'Read the code' },
+  { href: 'https://puncture-qnx.web.app/simulator/', label: 'Try the simulator' },
+  { href: 'https://youtu.be/M592nwESWxA', label: 'Watch the film' },
+  { href: '/blog/a-needle-that-knows-how-deep-it-is/', label: 'Read the build story' },
+  { href: 'https://github.com/qnx/codelabs/pull/142', label: 'Follow the tutorial' },
+  { href: 'https://devpost.com/software/puncture', label: 'Devpost' },
+];
+---
+<Site title="Puncture, an engineering case study · Faith Ogundimu" description="How I built a rig that finds a surface by touch, pushes a needle 5 mm past it and stops, even when the software driving it crashes: the requirements, the plan that failed, and the proof." current="Projects" image="/assets/puncture/rig.webp">
+
+  <section class="cs-hero">
+    <div class="cs-hero-text">
+      <p class="cs-kicker"><a href="/projects/">Projects</a><span aria-hidden="true">/</span>Engineering case study</p>
+      <h1>Puncture</h1>
+      <p class="cs-lede">A rig that finds a surface by touch, pushes a needle 5 mm past it, and stops there. Even when the software driving it crashes.</p>
+      <dl class="cs-facts">
+        <div><dt>Built</dt><dd>At my desk, 7 to 13 December 2026</dd></div>
+        <div><dt>With</dt><dd>A starter kit, a hobby servo, QNX 8.0 and C</dd></div>
+        <div><dt>New to me</dt><dd>QNX, real-time software and embedded C</dd></div>
+      </dl>
+    </div>
+    <figure class="cs-hero-fig">
+      <video src="/assets/video/puncture-stop.mp4" poster="/assets/blog/puncture/puncture-stop-poster.jpg" autoplay loop muted playsinline aria-label="The rig's needle touches the silicone skin and stops 5 mm past it, while a live screen counts the depth."></video>
+      <figcaption>The real rig, 12 December. Silicone practice skin; a demonstration model, not for clinical use.</figcaption>
+    </figure>
+  </section>
+
+  <section class="sec" id="contents" aria-labelledby="h-brief">
+    <header class="sec-head" data-reveal><span class="sec-no">1</span><h2 id="h-brief">What it had to do</h2></header>
+    <div class="cs-two cs-fill">
+      <div class="cs-prose" data-reveal>
+        <p class="cs-big">The layer an injection is aimed at sits at a depth you can’t see, and it changes from person to person.</p>
+        <p>In one CT study of 50 patients, only 32% of buttock injections meant for muscle reached it (<a href="https://pubmed.ncbi.nlm.nih.gov/16495027/">Chan 2006</a>). Machines are starting to place needles on their own too, and a machine like that needs a stop that still works when its clever part goes wrong.</p>
+        <p>So the rig started with four requirements.</p>
+        <img class="cs-skin" src={`${A}/skin.webp`} alt="A hand with a pen, marking a cutting line on a sheet of silicone practice skin beside a ruler." width="1200" height="480" loading="lazy" />
+      </div>
+      <ol class="cs-brief" data-reveal style="--rd:.1s">
+        {brief.map((r) => (<li><span class="cs-id">{r.id}</span><p><strong>{r.t}</strong> {r.d}</p></li>))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-pop">
+    <header class="sec-head" data-reveal><span class="sec-no">2</span><h2 id="h-pop">The pop that never came</h2></header>
+    <div class="cs-two cs-two-wide">
+      <div class="cs-prose" data-reveal>
+        <p class="cs-big">My first design listened for a pop.</p>
+        <p>The force should climb, peak, then drop as the tip breaks through. I built the software around that drop and tested it on a simulated rig, where it stopped 30 times out of 30.</p>
+        <p>Then the real silicone arrived. I pushed the needle in 13 times in one evening. Four runs told me nothing: a slipped sensor, a motor with no power, a run I stopped at the touch. The other nine all did this.</p>
+        <p>I thought the skin was too thick. I tried going faster, then Vaseline, then oil, then a different resistor. After the first 2 mm, the smoothed force never fell more than 4% below its highest point. The silicone was gripping the needle and being dragged down with it, so nothing ever sprang back.</p>
+      </div>
+      <figure class="cs-chart" data-reveal style="--rd:.1s">
+        <p class="cs-key"><span class="k-exp">What I expected</span><span class="k-got">What nine real pushes did</span></p>
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Force against depth. The expected line climbs, peaks at about 4 mm and drops. All nine recorded lines jump at the touch and keep climbing.">
+          <line class="ax" x1={L} x2={W - Rr} y1={Y(0)} y2={Y(0)} />
+          <line class="touch" x1={X(0)} x2={X(0)} y1={T - 6} y2={Y(0)} />
+          {ticks.map((t) => (<text class="tk" x={X(t)} y={Y(0) + 32} text-anchor="middle">{t === 0 ? 'Touch' : `${t} mm`}</text>))}
+          {runs.map((r) => (<path class="run" d={r.d} pathLength="1" />))}
+          <path class="exp" d={expected} />
+        </svg>
+        <figcaption>Force on the sensor on 11 December, lined up at the moment of touch. Each line is lightly smoothed and drawn as a share of that push’s own highest reading. Depth is estimated from the motor command.</figcaption>
+      </figure>
+    </div>
+
+    <div class="cs-turn" data-reveal>
+      <h3>But look at the touch. Nine times out of nine, the reading leapt up from zero. I had been waiting for the wrong signal.</h3>
+      <ul class="cs-ways">
+        {ways.map((w) => (
+          <li class:list={{ on: w.on }}>
+            <p class="cs-ways-t">{w.t}{w.on && <span>Chosen</span>}</p>
+            <p><b>For</b>{w.good}</p>
+            <p><b>Against</b>{w.bad}</p>
+          </li>
+        ))}
+      </ul>
+      <div class="cs-rewrite">
+        <p class="cs-rewrite-t">So that evening, the requirements changed.</p>
+        <ul>
+          <li><span class="cs-id">R2</span><p><del>Stop the moment the skin gives way.</del> <strong>Stop at a set depth past the surface,</strong> however the skin happens to be sitting.</p><span class="cs-tag">Rewritten</span></li>
+          <li><span class="cs-id">R5</span><p><strong>Stop early on something hard,</strong> the way a needle might meet bone.</p><span class="cs-tag">New</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-now">
+    <header class="sec-head" data-reveal><span class="sec-no">3</span><h2 id="h-now">How it works now</h2></header>
+    <div class="cs-two cs-rig">
+      <figure data-reveal>
+        <div class="cs-photo">
+          <img src={`${A}/rig.webp`} alt="The rig: a servo tied to a lab stand holds a taped arm with a needle at its end, above a sheet of silicone skin on a hoop." width="1100" height="920" loading="lazy" />
+          {parts.map((p) => (<i style={`left:${p.x}%;top:${p.y}%`} aria-hidden="true">{p.n}</i>))}
+        </div>
+        <ol class="cs-parts">{parts.map((p) => (<li><i aria-hidden="true">{p.n}</i><span><strong>{p.t}</strong>, {p.d}</span></li>))}</ol>
+      </figure>
+      <ol class="cs-steps" data-reveal style="--rd:.1s">
+        {steps.map((s) => (<li><h3>{s.t}</h3><p>{s.d}</p></li>))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="cs-band" aria-labelledby="h-break">
+    <header class="sec-head" data-reveal><span class="sec-no">4</span><h2 id="h-break">Go on, break it</h2></header>
+    <p class="cs-band-intro" data-reveal>Four layers sit between a decision and the needle. Pick something to break and see which one catches it. Every result is from the real rig.</p>
+    <div class="cs-break" data-break data-state="guard" data-catch="driver">
+      <div class="cs-btns" role="group" aria-label="Choose what to break">
+        {breaks.map((b) => (<button type="button" data-b={b.id} data-c={b.catch} aria-pressed={b.id === 'guard' ? 'true' : 'false'}>{b.b}</button>))}
+      </div>
+      <div class="cs-stack" aria-hidden="true">
+        <span class="cs-feed"></span>
+        {layers.map((l) => (
+          <div class="cs-ly" data-l={l.id}>
+            <svg viewBox="0 0 240 118">
+              <path class="cord" d="M120 74V170" />
+              <path class="side" d="M10 52 120 96 230 52V64L120 108 10 64Z" />
+              <path class="top" d="M120 8 230 52 120 96 10 52Z" />
+              <path class="mark-x" d="M104 40l32 24M136 40l-32 24" />
+              <path class="mark-v" d="M102 53l13 12 24-24" />
+            </svg>
+            <p><strong>{l.t}</strong>{l.d}</p>
+          </div>
+        ))}
+        <div class="cs-ly cs-ly-skin">
+          <svg viewBox="0 0 240 118">
+            <path class="skin-s" d="M10 60 120 104 230 60V68L120 112 10 68Z" />
+            <path class="skin-t" d="M120 16 230 60 120 104 10 60Z" />
+            <path class="ndl" d="M120 0V62" />
+          </svg>
+          <p><strong>Needle and skin</strong>The sensor underneath reports back to the guard</p>
+        </div>
+      </div>
+      <div class="cs-out" aria-live="polite">
+        {breaks.map((b) => (
+          <div data-o={b.id} hidden={b.id !== 'guard'}>
+            <p class="cs-out-n">{b.n}</p>
+            <h3>{b.h}</h3>
+            <p>{b.d}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-choices">
+    <header class="sec-head" data-reveal><span class="sec-no">5</span><h2 id="h-choices">Three choices, and what each cost</h2></header>
+    <div class="cs-choices">
+      {choices.map((c) => (
+        <article data-reveal>
+          <h3>{c.q}</h3>
+          <div>
+            <p class="cs-did">{c.did}</p>
+            <dl>
+              <div><dt>Instead of</dt><dd>{c.alt}</dd></div>
+              <div><dt>Because</dt><dd>{c.why}</dd></div>
+              <div><dt>The cost</dt><dd>{c.cost}</dd></div>
+            </dl>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-bench">
+    <header class="sec-head" data-reveal><span class="sec-no">6</span><h2 id="h-bench">Meanwhile, on the bench</h2></header>
+    <ul class="cs-bench">
+      {bench.map((b, i) => (
+        <li data-reveal style={`--rd:${i * 0.07}s`}>
+          <img src={`${A}/${b.img}.webp`} alt={b.alt} width="900" height="675" loading="lazy" />
+          <h3>{b.t}</h3>
+          <p>{b.d}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="sec" aria-labelledby="h-verdict">
+    <header class="sec-head" data-reveal><span class="sec-no">7</span><h2 id="h-verdict">Did it do the job?</h2></header>
+    <ul class="cs-verdict" data-reveal>
+      {verdict.map((v) => (
+        <li>
+          <span class="cs-id">{v.id}</span>
+          <h3>{v.t}</h3>
+          <p>{v.d}</p>
+          <span class:list={['cs-ok', { no: v.ok !== 'Met' }]}>{v.ok}</span>
+        </li>
+      ))}
+    </ul>
+    <p class="cs-note" data-reveal>I fixed the number of counted runs before starting them, after 30 calibration runs that morning. The 12 fault runs and the refused request make 13 of 13 fault tests passed. The rig works out its depth from the commands it sent the motor, so measuring the needle itself is the next check. One rig, one skin, one afternoon.</p>
+  </section>
+
+  <section class="sec cs-last" aria-labelledby="h-next">
+    <header class="sec-head" data-reveal><span class="sec-no">8</span><h2 id="h-next">What I would build next</h2></header>
+    <div class="cs-two cs-next">
+      <figure data-reveal>
+        <img src={`${A}/next-rig.webp`} alt="A 3D picture of both rigs side by side: the small December rig, and a taller design with a straight motor-driven slide, a clamped stack of skin and a red stop button." width="1920" height="1080" loading="lazy" />
+        <figcaption>Left, the December rig. Right, the next one: a 3D design, not built yet.</figcaption>
+      </figure>
+      <div class="cs-prose" data-reveal style="--rd:.1s">
+        <p class="cs-big">Masking tape taught me what to ask for.</p>
+        <ul class="cs-list">
+          <li><strong>A straight slide.</strong> The taped arm swings, so the needle arrives on a slight curve.</li>
+          <li><strong>A load cell under the skin,</strong> so all of the push is weighed. Today one foot of the hoop feels only part of it.</li>
+          <li><strong>A thicker, clamped stack of skin,</strong> with something hard fixed inside it, to finish R5.</li>
+          <li><strong>QNX on its own board,</strong> so I can measure how fast it stops as well as where.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="cs-end" data-reveal>
+      <h3>See it for yourself</h3>
+      <p class="p-links">
+        {links.map((l) => (<a href={l.href} target={l.href.startsWith('/') ? undefined : '_blank'} rel="noopener">{l.label}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg></a>))}
+      </p>
+      <p class="cs-made">I built and wired the rig, ran the tests and made the design decisions. The code was written with Claude. Entered in the QNX Global Hackathon, Robotics &amp; Medical.</p>
+    </div>
+  </section>
+
+  <script>
+    // Break something: the chosen part fails, the layer that catches it lights up.
+    const box = document.querySelector<HTMLElement>('[data-break]');
+    if (box) {
+      const btns = [...box.querySelectorAll<HTMLButtonElement>('button[data-b]')];
+      btns.forEach((b) => b.addEventListener('click', () => {
+        box.dataset.state = b.dataset.b!;
+        box.dataset.catch = b.dataset.c!;
+        btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        box.querySelectorAll<HTMLElement>('[data-o]').forEach((o) => { o.hidden = o.dataset.o !== b.dataset.b; });
+      }));
+    }
+    // Loops stay still for anyone who has asked for less movement.
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.querySelectorAll<HTMLVideoElement>('.cs-hero-fig video').forEach((v) => { v.removeAttribute('autoplay'); v.pause(); v.controls = true; });
+    }
+  </script>
+</Site>
+
+<style is:global>
+  html { scroll-behavior: smooth; }
+  [id] { scroll-margin-top: 6rem; }
+
+  .cs-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: clamp(1.8rem, 4vw, 4.5rem); align-items: center; padding: clamp(7rem, 15vh, 9.5rem) var(--gutter) 0; }
+  .cs-kicker { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 1.1875rem; font-weight: 600; color: var(--blue); margin-bottom: 1rem; }
+  .cs-kicker a { text-decoration: none; }
+  .cs-kicker a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  .cs-kicker span { color: #a9b0c8; }
+  .cs-hero h1 { font-size: clamp(3.4rem, 8.2vw, 7.6rem); font-weight: 600; line-height: 0.95; letter-spacing: -0.05em; margin-bottom: 1.4rem; }
+  .cs-lede { font-size: clamp(1.3rem, 1.9vw, 1.7rem); line-height: 1.32; letter-spacing: -0.015em; max-width: 26em; text-wrap: pretty; }
+  .cs-facts { display: grid; margin-top: clamp(1.6rem, 4vh, 2.6rem); border-bottom: 1px solid var(--rule); }
+  .cs-facts div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1rem; padding: 0.7rem 0; border-top: 1px solid var(--rule); }
+  .cs-facts dt { font-weight: 600; color: var(--blue); }
+  .cs-hero-fig video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 28px; background: var(--ink); }
+  .cs-hero-fig figcaption, .cs-chart figcaption, .cs-next figcaption { font-size: 1rem; line-height: 1.45; color: var(--ink-2); margin-top: 0.8rem; }
+
+  .cs-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: clamp(1.8rem, 4.5vw, 5rem); align-items: start; }
+  .cs-prose { display: grid; gap: 1rem; }
+  .cs-prose p:not(.cs-big) { color: var(--ink-2); text-wrap: pretty; }
+  .cs-big { font-size: clamp(1.6rem, 2.7vw, 2.4rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
+  .cs-two-wide { align-items: center; }
+  .cs-skin { display: block; width: 100%; height: auto; border-radius: 24px; margin-top: 0.6rem; }
+  .cs-id { font-size: 1.0625rem; font-weight: 600; color: var(--blue); font-variant-numeric: tabular-nums; }
+  .cs-fill { align-items: stretch; }
+  .cs-brief { display: grid; grid-template-rows: repeat(4, minmax(max-content, 1fr)); margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--rule); }
+  .cs-brief li { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: 0.8rem; align-items: baseline; align-content: center; padding: 1.05rem 0; border-top: 1px solid var(--rule); }
+  .cs-brief p { font-size: clamp(1.15rem, 1.5vw, 1.35rem); line-height: 1.35; color: var(--ink-2); }
+  .cs-brief strong { color: var(--ink); font-weight: 600; }
+
+  .cs-chart { background: var(--wash); border-radius: 28px; padding: clamp(1.1rem, 2.2vw, 2rem); }
+  .cs-chart svg { display: block; width: 100%; height: auto; }
+  .cs-key { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; font-weight: 600; margin-bottom: 0.8rem; }
+  .cs-key span { display: inline-flex; align-items: center; gap: 0.6rem; }
+  .cs-key span::before { content: ''; width: 30px; border-top: 4px solid var(--blue); border-radius: 2px; }
+  .cs-key .k-exp { color: var(--red); }
+  .cs-key .k-exp::before { border-top: 4px dashed var(--red); }
+  .cs-key .k-got { color: var(--blue); }
+  .cs-chart .ax { stroke: var(--ink); stroke-width: 1.5; }
+  .cs-chart .touch { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 2 6; }
+  .cs-chart .tk { fill: var(--ink-2); stroke: none; font-size: 21px; font-weight: 500; }
+  .cs-chart .run { stroke: var(--blue); stroke-width: 2.4; opacity: 0.62; stroke-dasharray: 1; }
+  .cs-chart .exp { stroke: var(--red); stroke-width: 3.6; stroke-dasharray: 11 9; }
+  .js .cs-chart[data-reveal] .run { stroke-dashoffset: 1; }
+  .js .cs-chart[data-reveal].is-in .run { stroke-dashoffset: 0; transition: stroke-dashoffset 1.6s var(--ease) 0.35s; }
+
+  .cs-turn { margin-top: clamp(2.4rem, 7vh, 4.6rem); }
+  .cs-turn h3 { font-size: clamp(1.7rem, 3.2vw, 2.9rem); font-weight: 600; line-height: 1.08; letter-spacing: -0.035em; max-width: 24em; margin: 0 0 clamp(1.4rem, 4vh, 2.4rem); text-wrap: balance; }
+  .cs-ways { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 1rem; }
+  .cs-ways li { display: grid; gap: 0.7rem; align-content: start; padding: 1.5rem 1.6rem 1.7rem; border-radius: 24px; background: var(--wash); }
+  .cs-ways li p:not(.cs-ways-t) { font-size: 1.0625rem; line-height: 1.45; color: var(--ink-2); }
+  .cs-ways b { display: block; font-size: 1rem; font-weight: 600; color: var(--ink); }
+  .cs-ways-t { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: clamp(1.25rem, 1.8vw, 1.55rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; }
+  .cs-ways-t span { font-size: 1rem; letter-spacing: 0; font-weight: 700; color: var(--ink); background: var(--gold); padding: 0.25rem 0.8rem; border-radius: 999px; }
+  .cs-ways .on { background: var(--blue); color: #fff; }
+  .cs-ways .on p:not(.cs-ways-t) { color: rgba(255, 255, 255, 0.9); }
+  .cs-ways .on b { color: var(--gold); }
+
+  .cs-rewrite { margin-top: clamp(1.8rem, 5vh, 3rem); display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.9fr); gap: 1.2rem clamp(1.4rem, 4vw, 4rem); align-items: center; }
+  .cs-rewrite-t { font-size: clamp(1.5rem, 2.4vw, 2.15rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
+  .cs-rewrite ul { border-bottom: 1px solid var(--rule); }
+  .cs-rewrite li { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) auto; gap: 0.8rem; align-items: baseline; padding: 1.05rem 0; border-top: 1px solid var(--rule); }
+  .cs-rewrite li p { font-size: clamp(1.15rem, 1.5vw, 1.35rem); line-height: 1.4; color: var(--ink-2); }
+  .cs-rewrite strong { color: var(--ink); font-weight: 600; }
+  .cs-rewrite del { display: block; color: #7a8099; text-decoration-color: var(--red); text-decoration-thickness: 2px; }
+  .cs-tag { font-weight: 600; color: var(--blue); background: var(--wash); padding: 0.25rem 0.9rem; border-radius: 999px; white-space: nowrap; }
+
+  .cs-photo { position: relative; }
+  .cs-photo img { display: block; width: 100%; height: auto; border-radius: 28px; }
+  .cs-photo i, .cs-parts i { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--blue); color: #fff; font-style: normal; font-weight: 700; font-size: 1.0625rem; flex: none; }
+  .cs-photo i { position: absolute; translate: -50% -50%; box-shadow: 0 0 0 3px #fff, 0 6px 16px rgba(11, 16, 27, 0.35); }
+  .cs-parts { list-style: none; margin: 1.2rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem 1.4rem; }
+  .cs-parts li { display: flex; gap: 0.7rem; align-items: flex-start; font-size: 1.0625rem; line-height: 1.4; color: var(--ink-2); }
+  .cs-parts li span { padding-top: 0.28rem; }
+  .cs-parts strong { color: var(--ink); font-weight: 600; }
+  .cs-rig { align-items: stretch; }
+  .cs-steps { display: grid; grid-template-rows: repeat(4, minmax(max-content, 1fr)); list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--rule); }
+  .cs-steps li { padding: 1.3rem 0 1.5rem; border-top: 1px solid var(--rule); display: grid; grid-template-columns: minmax(6rem, 0.34fr) minmax(0, 1fr); gap: 1rem; align-items: baseline; align-content: center; }
+  .cs-steps h3 { margin: 0; font-size: clamp(1.7rem, 2.8vw, 2.5rem); font-weight: 600; line-height: 1; letter-spacing: -0.04em; }
+  .cs-steps p { font-size: clamp(1.125rem, 1.45vw, 1.3rem); line-height: 1.45; color: var(--ink-2); }
+
+  .cs-band { margin-top: clamp(3rem, 9vh, 6.5rem); padding: clamp(3rem, 9vh, 6rem) var(--gutter); background: var(--blue); color: #fff; }
+  .cs-band .sec-head { border-top-color: rgba(255, 255, 255, 0.55); }
+  .cs-band .sec-no { color: var(--gold); }
+  .cs-band-intro { font-size: clamp(1.2rem, 1.7vw, 1.5rem); line-height: 1.38; max-width: 40em; margin-bottom: clamp(1.6rem, 4vh, 2.6rem); text-wrap: pretty; }
+  .cs-break { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(1.4rem, 3vw, 3.4rem); align-items: center; }
+  .cs-btns { display: grid; gap: 0.7rem; }
+  .cs-btns button { all: unset; box-sizing: border-box; cursor: pointer; padding: 0.95rem 1.3rem; border-radius: 18px; font-size: 1.125rem; font-weight: 600; line-height: 1.2; border: 1.5px solid rgba(255, 255, 255, 0.5); transition: background 0.25s, color 0.25s, border-color 0.25s; }
+  .cs-btns button:hover { background: rgba(255, 255, 255, 0.14); }
+  .cs-btns button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .cs-btns button[aria-pressed='true'] { background: #fff; border-color: #fff; color: var(--red); }
+
+  .cs-stack { position: relative; display: grid; }
+  .cs-ly { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2rem; align-items: center; margin-bottom: -0.6rem; }
+  .cs-ly svg { display: block; width: 100%; overflow: visible; }
+  .cs-ly p { font-size: 1.0625rem; line-height: 1.35; color: rgba(255, 255, 255, 0.82); transition: color 0.3s; }
+  .cs-ly strong { display: block; font-size: clamp(1.2rem, 1.7vw, 1.5rem); font-weight: 600; letter-spacing: -0.02em; color: #fff; }
+  .cs-ly .top { fill: #fff; stroke: none; transition: fill 0.35s; }
+  .cs-ly .side { fill: #b9c6ff; stroke: none; transition: fill 0.35s; }
+  .cs-ly .cord { stroke: rgba(255, 255, 255, 0.65); stroke-width: 3; transition: opacity 0.3s, stroke 0.3s; }
+  .cs-ly .mark-x, .cs-ly .mark-v { stroke-width: 9; opacity: 0; transition: opacity 0.3s 0.1s; }
+  .cs-ly .mark-x { stroke: #fff; }
+  .cs-ly .mark-v { stroke: var(--ink); }
+  .cs-ly g, .cs-ly svg { transition: transform 0.7s var(--ease); }
+  .cs-ly .skin-t { fill: #f6b57c; stroke: none; }
+  .cs-ly .skin-s { fill: #d98d4f; stroke: none; }
+  .cs-ly .ndl { stroke: #fff; stroke-width: 4; }
+  .cs-feed { position: absolute; left: -0.4rem; top: 31%; bottom: 9%; width: 1.4rem; border: 3px solid rgba(255, 255, 255, 0.65); border-right: 0; border-radius: 14px 0 0 14px; transition: opacity 0.3s, border-color 0.3s; }
+
+  /* the part that failed */
+  [data-state='ai'] [data-l='ai'] .top, [data-state='guard'] [data-l='guard'] .top, [data-state='reach'] [data-l='ai'] .top { fill: #ff6b5e; }
+  [data-state='ai'] [data-l='ai'] .side, [data-state='guard'] [data-l='guard'] .side, [data-state='reach'] [data-l='ai'] .side { fill: #b8281d; }
+  [data-state='ai'] [data-l='ai'] .mark-x, [data-state='guard'] [data-l='guard'] .mark-x, [data-state='reach'] [data-l='ai'] .mark-x { opacity: 1; }
+  [data-state='ai'] [data-l='ai'] svg, [data-state='guard'] [data-l='guard'] svg { transform: translateX(-9%) rotate(-4deg); }
+  [data-state='link'] [data-l='driver'] .cord { stroke: #ff8d82; stroke-width: 6; stroke-dasharray: 6 12; }
+  .cs-ly { transition: transform 0.6s var(--ease); }
+  [data-state='link'] .cs-ly[data-l='ai'], [data-state='link'] .cs-ly[data-l='guard'], [data-state='link'] .cs-ly[data-l='driver'] { transform: translateY(-1.1rem); }
+  [data-state='link'] .cs-ly[data-l='board'], [data-state='link'] .cs-ly-skin { transform: translateY(1.1rem); }
+  [data-state='sensor'] .cs-feed { border-color: #ff8d82; border-style: dashed; border-width: 5px 0 5px 5px; }
+  /* the layer that caught it */
+  [data-catch='guard'] [data-l='guard'] .top, [data-catch='driver'] [data-l='driver'] .top, [data-catch='board'] [data-l='board'] .top { fill: var(--gold); }
+  [data-catch='guard'] [data-l='guard'] .side, [data-catch='driver'] [data-l='driver'] .side, [data-catch='board'] [data-l='board'] .side { fill: #c99700; }
+  [data-catch='guard'] [data-l='guard'] .mark-v, [data-catch='driver'] [data-l='driver'] .mark-v, [data-catch='board'] [data-l='board'] .mark-v { opacity: 1; }
+  [data-catch='guard'] [data-l='guard'] strong, [data-catch='driver'] [data-l='driver'] strong, [data-catch='board'] [data-l='board'] strong { color: var(--gold); }
+
+  .cs-out { min-height: 17rem; display: grid; align-content: center; }
+  .cs-out h3 { margin: 0 0 0.9rem; font-size: clamp(1.6rem, 2.6vw, 2.4rem); font-weight: 600; line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance; }
+  .cs-out p { color: rgba(255, 255, 255, 0.9); }
+  .cs-out .cs-out-n { display: inline-block; font-weight: 700; color: var(--ink); background: var(--gold); padding: 0.3rem 0.9rem; border-radius: 999px; margin-bottom: 1rem; }
+
+  .cs-choices { border-bottom: 1px solid var(--rule); }
+  .cs-choices article { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.4fr); gap: clamp(1.2rem, 4vw, 4rem); padding: clamp(1.6rem, 4vh, 2.6rem) 0; border-top: 1px solid var(--rule); }
+  .cs-choices article:first-child { border-top: 0; padding-top: 0; }
+  .cs-choices h3 { margin: 0; font-size: clamp(1.5rem, 2.4vw, 2.15rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
+  .cs-did { font-size: clamp(1.2rem, 1.6vw, 1.45rem); font-weight: 600; line-height: 1.3; letter-spacing: -0.015em; margin-bottom: 1.2rem; text-wrap: pretty; }
+  .cs-choices dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem clamp(1rem, 2vw, 2rem); }
+  .cs-choices dt { font-weight: 600; color: var(--blue); margin-bottom: 0.2rem; }
+  .cs-choices dd { font-size: 1.0625rem; line-height: 1.45; color: var(--ink-2); }
+
+  .cs-bench { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4rem; }
+  .cs-bench img { display: block; width: 100%; aspect-ratio: 4 / 3; height: auto; object-fit: cover; border-radius: 22px; margin-bottom: 1rem; }
+  .cs-bench h3 { margin: 0 0 0.35rem; font-size: 1.35rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.025em; }
+  .cs-bench p { font-size: 1.0625rem; line-height: 1.45; color: var(--ink-2); }
+
+  .cs-verdict { border-bottom: 1px solid var(--rule); }
+  .cs-verdict li { display: grid; grid-template-columns: 2.6rem minmax(0, 0.62fr) minmax(0, 1.3fr) 8.6rem; gap: 0.4rem clamp(1rem, 2.5vw, 2.4rem); align-items: baseline; padding: 1.25rem 0; border-top: 1px solid var(--rule); }
+  .cs-verdict li:first-child { border-top: 0; padding-top: 0; }
+  .cs-verdict h3 { margin: 0; font-size: clamp(1.3rem, 1.9vw, 1.65rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.025em; }
+  .cs-verdict p { color: var(--ink-2); }
+  .cs-ok { justify-self: end; font-weight: 700; color: #fff; background: var(--blue); padding: 0.25rem 0.9rem; border-radius: 999px; white-space: nowrap; }
+  .cs-ok.no { color: var(--ink); background: var(--gold); }
+  .cs-note { margin-top: 1.4rem; color: var(--ink-2); max-width: 74em; text-wrap: pretty; }
+
+  .cs-next { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: center; }
+  .cs-next img { display: block; width: 100%; height: auto; border-radius: 28px; }
+  .cs-list { display: grid; gap: 0.75rem; margin-top: 0.3rem; }
+  .cs-list li { color: var(--ink-2); padding-top: 0.75rem; border-top: 1px solid var(--rule); }
+  .cs-list strong { color: var(--ink); font-weight: 600; }
+  .cs-end { margin-top: clamp(2.4rem, 7vh, 4.6rem); padding-top: 1.6rem; border-top: 1.5px solid var(--ink); display: grid; gap: 1.1rem; }
+  .cs-end h3 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.6rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1.05; }
+  .cs-end .p-links { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .cs-end .p-links a { display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none; font-weight: 600; padding: 0.55rem 1.05rem; border: 1.5px solid currentColor; border-radius: 999px; transition: background 0.25s, color 0.25s, border-color 0.25s; }
+  .cs-end .p-links svg { width: 18px; height: 18px; }
+  .cs-end .p-links a:hover { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .cs-made { color: var(--ink-2); }
+  .cs-last { padding-bottom: clamp(3rem, 9vh, 6.5rem); }
+
+  @media (max-width: 1100px) {
+    .cs-break { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .cs-btns { grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+    .cs-bench { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cs-choices dl { grid-template-columns: 1fr; }
+    .cs-ways { grid-template-columns: 1fr; }
+    .cs-rewrite { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 860px) {
+    .cs-hero, .cs-two, .cs-next, .cs-choices article { grid-template-columns: minmax(0, 1fr); }
+    .cs-hero { padding-top: 6.2rem; }
+    .cs-break { grid-template-columns: minmax(0, 1fr); }
+    .cs-out { min-height: 14rem; align-content: start; order: 2; }
+    .cs-stack { order: 3; }
+    .cs-verdict li { grid-template-columns: 2.2rem minmax(0, 1fr) auto; }
+    .cs-verdict p { grid-column: 2 / -1; grid-row: 2; }
+    .cs-ok { grid-column: 3; grid-row: 1; }
+  }
+  @media (max-width: 560px) {
+    .cs-bench, .cs-parts { grid-template-columns: 1fr; }
+    .cs-rewrite li { grid-template-columns: 2.2rem minmax(0, 1fr); }
+    .cs-tag { grid-column: 2; justify-self: start; }
+    .cs-btns { grid-template-columns: 1fr; }
+    .cs-facts div { grid-template-columns: 5.6rem minmax(0, 1fr); }
+    .cs-steps li { grid-template-columns: 1fr; gap: 0.5rem; }
+    .cs-ly { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); align-items: start; min-height: 6.4rem; margin-bottom: 0; }
+    .cs-feed { top: 25%; bottom: 13%; }
+    .cs-chart .tk { font-size: 34px; }
+    .cs-chart .run { stroke-width: 3.4; }
+    .cs-chart .exp { stroke-width: 5; }
+  }
+</style>

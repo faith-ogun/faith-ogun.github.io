@@ -77,7 +77,7 @@ const archive = [
 
 // Placings fill the blue band; everything else follows, newest first.
 const placed = archive.slice(0, 6);
-const rest = archive.slice(6);
+const rest = archive.slice(6).filter((p) => p.slug !== 'puncture');
 // Every project as a card on the ring, in page order.
 const ring = [{ name: featured.name, slug: 'ncypher', img: '/assets/proj/ncypher.webp' }, ...archive.map((p) => ({ name: p.name, slug: p.slug, img: p.img }))];
 const stats = [
@@ -132,8 +132,21 @@ const stats = [
     </article>
   </section>
 
+  <section class="sec" aria-labelledby="h-case">
+    <header class="sec-head" data-reveal><span class="sec-no">2</span><h2 id="h-case">Engineering case study</h2></header>
+    <a class="pj-case" id="puncture" href="/projects/puncture/" data-reveal>
+      <img src="/assets/puncture/rig.webp" alt="The rig: a servo on a lab stand holds a taped arm with a needle at its end, above a sheet of silicone skin." width="1100" height="920" />
+      <div class="pj-case-body">
+        <h3>Puncture</h3>
+        <p>A needle that knows how deep it is, and stops even when its software crashes. Built at my desk in a week from a starter kit, a hobby servo and a lot of masking tape.</p>
+        <p class="pj-case-nums"><span><strong>15 of 15</strong>stops at the right depth, by its own measurement</span><span><strong>12 of 12</strong>runs with a broken part ended with the needle stopped or held</span></p>
+        <span class="btn">Read the case study<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+      </div>
+    </a>
+  </section>
+
   <section class="pj-band" aria-labelledby="h-placed">
-    <header class="sec-head" data-reveal><span class="sec-no">2</span><h2 id="h-placed">Winners and placings</h2></header>
+    <header class="sec-head" data-reveal><span class="sec-no">3</span><h2 id="h-placed">Winners and placings</h2></header>
     <div class="pj-grid">
       {placed.map((p, i) => (
         <article class="pj-card" id={p.slug} data-reveal style={`--rd:${(i % 3) * 0.07}s`}>
@@ -150,7 +163,7 @@ const stats = [
   </section>
 
   <section class="sec pj-last" aria-labelledby="h-more">
-    <header class="sec-head" data-reveal><span class="sec-no">3</span><h2 id="h-more">More builds</h2></header>
+    <header class="sec-head" data-reveal><span class="sec-no">4</span><h2 id="h-more">More builds</h2></header>
     <div class="pj-grid">
       {rest.map((p, i) => (
         <article class="pj-card" id={p.slug} data-reveal style={`--rd:${(i % 3) * 0.07}s`}>
@@ -237,6 +250,20 @@ const stats = [
   .pj-tech { display: flex; flex-wrap: wrap; gap: 0.4rem; }
   .pj-tech span { font-family: var(--mono); font-size: 0.9375rem; color: var(--ink-2); background: var(--wash); padding: 0.2rem 0.6rem; border-radius: 8px; }
 
+  /* the case study: one wide door into a page of its own */
+  .pj-case { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: stretch; overflow: hidden; border-radius: 32px; background: var(--wash); color: var(--ink); text-decoration: none; }
+  .pj-case img { display: block; width: 100%; height: 100%; min-height: 22rem; max-height: 38rem; object-fit: cover; object-position: 40% 42%; }
+  .pj-case-body { display: grid; gap: 1.2rem; align-content: center; justify-items: start; padding: clamp(1.6rem, 3.4vw, 3.4rem); }
+  .pj-case h3 { margin: 0; font-size: clamp(2.6rem, 5vw, 4.4rem); font-weight: 600; line-height: 1; letter-spacing: -0.045em; }
+  .pj-case p { font-size: 1.1875rem; line-height: 1.42; }
+  .pj-case-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  .pj-case-nums span { font-size: 1.0625rem; line-height: 1.35; }
+  .pj-case-nums strong { display: block; font-size: clamp(1.7rem, 2.6vw, 2.4rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.04em; margin-bottom: 0.3rem; }
+  .pj-case .btn { background: var(--blue); }
+  .pj-case:hover .btn { background: var(--ink); }
+  .pj-case:hover .btn svg { transform: translateX(4px); }
+  .pj-case:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+
   /* winners on the footer's blue */
   .pj-band { margin-top: clamp(3rem, 9vh, 6.5rem); padding: clamp(3rem, 9vh, 6rem) var(--gutter); background: var(--blue); color: #fff; }
   .pj-band .sec-head { border-top-color: rgba(255, 255, 255, 0.55); }
@@ -259,6 +286,7 @@ const stats = [
   @media (max-width: 1100px) {
     .pj-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .pj-feat { grid-template-columns: 1fr; }
+    .pj-case { grid-template-columns: 1fr; }
   }
   @media (max-width: 900px) {
     .pj-hero { min-height: 50rem; padding-top: 6.5rem; }
