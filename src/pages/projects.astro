@@ -145,8 +145,37 @@ const stats = [
     </a>
   </section>
 
+  <section class="sec" aria-labelledby="h-irss">
+    <header class="sec-head" data-reveal><span class="sec-no">3</span><h2 id="h-irss">A week in surgical robotics</h2></header>
+    <div class="pj-lab" id="endomicroscopy" data-reveal>
+      <div class="pj-lab-text">
+        <h3>Keeping a microscope in focus</h3>
+        <p>A surgeon removing a tumour needs to know whether any is left at the edge. A confocal endomicroscopy probe, a microscope on a thin fibre, can show the cells during the operation. It is only sharp within about 35 micrometres of focus, which is very hard to hold by hand.</p>
+        <p>At the Imperial Robotics Summer School in July 2026, a team of four of us spent a week at the Hamlyn Centre on models that read the distance to focus from the blur in the image, building on SFFC-Net, a published network.</p>
+        <p><strong>My part was interpretability.</strong> I used HiResCAM to ask which parts of an image the model relies on, then tested whether that heat map could be trusted. The project is now continuing toward a paper.</p>
+        <p class="p-links">
+          <a href="https://www.imperial.ac.uk/robotics/imperial-robotics-summer-school/robotics-summer-school-2026/" target="_blank" rel="noopener">The summer school<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg></a>
+          <a href="https://doi.org/10.1007/978-3-031-16449-1_16" target="_blank" rel="noopener">SFFC-Net paper<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg></a>
+        </p>
+      </div>
+      <figure class="pj-scope" data-scope>
+        <div class="pj-scope-fig">
+          <img src="/assets/home/themes/theme-4.webp" alt="" width="1200" height="1200" loading="lazy" />
+          <svg viewBox="0 0 100 84" aria-hidden="true"><line x1="26.1" y1="35.36" x2="44.77" y2="68.3" /><line x1="32.46" y1="24.57" x2="70.33" y2="25.0" /></svg>
+          <div class="pj-view" role="img" aria-label="A simulated view through the probe: cell nuclei, blurred until the probe is close to focus."><canvas data-cells width="720" height="720"></canvas><canvas data-fibres width="720" height="720"></canvas></div>
+        </div>
+        <div class="pj-focus">
+          <label for="scope-d">Bring it into focus</label>
+          <output for="scope-d" data-scope-out>160 µm away</output>
+          <input id="scope-d" type="range" min="0" max="200" step="5" value="40" />
+        </div>
+        <figcaption>A simulated view, drawn in code. No patient images.</figcaption>
+      </figure>
+    </div>
+  </section>
+
   <section class="pj-band" aria-labelledby="h-placed">
-    <header class="sec-head" data-reveal><span class="sec-no">3</span><h2 id="h-placed">Winners and placings</h2></header>
+    <header class="sec-head" data-reveal><span class="sec-no">4</span><h2 id="h-placed">Winners and placings</h2></header>
     <div class="pj-grid">
       {placed.map((p, i) => (
         <article class="pj-card" id={p.slug} data-reveal style={`--rd:${(i % 3) * 0.07}s`}>
@@ -163,7 +192,7 @@ const stats = [
   </section>
 
   <section class="sec pj-last" aria-labelledby="h-more">
-    <header class="sec-head" data-reveal><span class="sec-no">4</span><h2 id="h-more">More builds</h2></header>
+    <header class="sec-head" data-reveal><span class="sec-no">5</span><h2 id="h-more">More builds</h2></header>
     <div class="pj-grid">
       {rest.map((p, i) => (
         <article class="pj-card" id={p.slug} data-reveal style={`--rd:${(i % 3) * 0.07}s`}>
@@ -181,8 +210,11 @@ const stats = [
 
   <script>
     import { initRing } from '../scripts/ring';
+    import { initScope } from '../scripts/scope';
     const ring = document.querySelector<HTMLElement>('[data-ring]');
     if (ring) initRing(ring);
+    const scope = document.querySelector<HTMLElement>('[data-scope]');
+    if (scope) initScope(scope);
     // The demo video loads from YouTube only when asked for.
     document.querySelectorAll<HTMLElement>('[data-yt]').forEach((box) => {
       box.querySelector('button')?.addEventListener('click', () => {
@@ -264,6 +296,30 @@ const stats = [
   .pj-case:hover .btn svg { transform: translateX(4px); }
   .pj-case:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
 
+  /* the summer school: what the probe sees, from blurred to sharp */
+  .pj-lab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: clamp(1.8rem, 4vw, 4.5rem); align-items: center; }
+  .pj-lab-text { display: grid; gap: 1.1rem; }
+  .pj-lab h3 { margin: 0; font-size: clamp(2rem, 3.5vw, 3.1rem); font-weight: 600; line-height: 1.03; letter-spacing: -0.04em; text-wrap: balance; }
+  .pj-lab-text p { color: var(--ink-2); }
+  .pj-lab-text strong { color: var(--ink); font-weight: 600; }
+  .pj-lab .p-links { margin-top: 0.3rem; }
+  .pj-lab .p-links a { color: var(--ink); }
+  .pj-lab .p-links a:hover { color: #fff; }
+  .pj-scope-fig { position: relative; aspect-ratio: 100 / 84; }
+  .pj-scope-fig > img { position: absolute; left: 0; top: 0; width: 42%; height: auto; }
+  .pj-scope-fig > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .pj-scope-fig line { stroke: var(--ink); stroke-width: 1.3; vector-effect: non-scaling-stroke; }
+  .pj-view { position: absolute; left: 41%; top: 29.762%; width: 58%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #04140f; box-shadow: 0 0 0 4px var(--ink); transition: box-shadow 0.3s; }
+  .pj-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .pj-scope.is-sharp .pj-view { box-shadow: 0 0 0 4px var(--blue); }
+  .pj-focus { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem 1rem; align-items: baseline; margin-top: 1.5rem; }
+  .pj-focus label { font-weight: 600; }
+  .pj-focus output { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+  .pj-scope.is-sharp output { color: var(--blue); }
+  .pj-focus input { grid-column: 1 / -1; width: 100%; height: 1.75rem; margin: 0; accent-color: var(--blue); cursor: pointer; }
+  .pj-focus input:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; border-radius: 6px; }
+  .pj-scope figcaption { font-size: 1rem; color: var(--ink-2); margin-top: 0.5rem; }
+
   /* winners on the footer's blue */
   .pj-band { margin-top: clamp(3rem, 9vh, 6.5rem); padding: clamp(3rem, 9vh, 6rem) var(--gutter); background: var(--blue); color: #fff; }
   .pj-band .sec-head { border-top-color: rgba(255, 255, 255, 0.55); }
@@ -286,7 +342,8 @@ const stats = [
   @media (max-width: 1100px) {
     .pj-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .pj-feat { grid-template-columns: 1fr; }
-    .pj-case { grid-template-columns: 1fr; }
+    .pj-case, .pj-lab { grid-template-columns: 1fr; }
+    .pj-scope { max-width: 44rem; }
   }
   @media (max-width: 900px) {
     .pj-hero { min-height: 50rem; padding-top: 6.5rem; }
